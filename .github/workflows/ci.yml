@@ -88,8 +88,8 @@ jobs:
         with:
           path: |
             apps/web/node_modules
-            infrastructure/node_modules
-          key: node-deps-${{ runner.os }}-${{ hashFiles('apps/web/package-lock.json', 'infrastructure/package-lock.json') }}
+            infrastructure/app/node_modules
+          key: node-deps-${{ runner.os }}-${{ hashFiles('apps/web/package-lock.json', 'infrastructure/app/package-lock.json') }}
 
       - name: Run the full gate
         run: make ci

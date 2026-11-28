@@ -19,7 +19,7 @@ const env: cdk.Environment = { account, region: REGION };
 const certificateEnv: cdk.Environment = { account, region: CERTIFICATE_REGION };
 
 // One Aurora cluster serves every environment, each with its own database.
-new DatabaseStack(app, `${PROJECT_SLUG}-database`, { env });
+const database = new DatabaseStack(app, `${PROJECT_SLUG}-database`, { env });
 
 for (const environment of environments) {
   const prefix = `${PROJECT_SLUG}-${environment.name}`;
@@ -40,6 +40,8 @@ for (const environment of environments) {
     env,
     certificate: certificates.api,
     realtimeApi: realtime.api,
+    vpc: database.vpc,
+    databaseClientSecurityGroup: database.clientSecurityGroup,
     crossRegionReferences: true,
   });
   new FrontendStack(app, `${prefix}-frontend`, {

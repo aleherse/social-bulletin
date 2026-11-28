@@ -11,7 +11,7 @@ Read this before making changes; the README covers human onboarding.
 | `apps/web`       | React + Vite frontend (Feature-Sliced Design)        |
 | `apps/docs`      | OpenAPI document and its Scalar rendering            |
 | `packages/core`  | Framework-free PHP domain and application logic      |
-| `infrastructure` | AWS CDK deployment app (`live` and `preview`)        |
+| `infrastructure` | AWS CDK apps: `app` (`live` and `preview`) and the shared `platform` |
 | `docker`         | Container images, nginx config, generated certs      |
 | `docs/decisions` | Architecture Decision Records                        |
 | `docs/rules`     | Distilled engineering rules, by category/subcategory |

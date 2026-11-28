@@ -6,6 +6,7 @@ import * as acm from 'aws-cdk-lib/aws-certificatemanager';
 import * as appsync from 'aws-cdk-lib/aws-appsync';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
+import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as route53 from 'aws-cdk-lib/aws-route53';
@@ -19,6 +20,8 @@ export interface ApiStackProps extends cdk.StackProps {
   readonly environment: DeploymentEnvironment;
   readonly certificate: acm.ICertificate;
   readonly realtimeApi: appsync.IEventApi;
+  readonly vpc: ec2.IVpc;
+  readonly databaseClientSecurityGroup: ec2.ISecurityGroup;
 }
 
 /**
@@ -36,7 +39,7 @@ export class ApiStack extends cdk.Stack {
     // apps/api must be packaged for production (composer install --no-dev) and its
     // prod cache warmed (var/cache/prod ships with the code) before synth;
     // the deploy workflow does both.
-    const apiCode = lambda.Code.fromAsset(path.join(__dirname, '../../apps/api'), {
+    const apiCode = lambda.Code.fromAsset(path.join(__dirname, '../../../apps/api'), {
       exclude: [
         'var/log/**',
         'var/share/**',
@@ -53,6 +56,14 @@ export class ApiStack extends cdk.Stack {
     // Secrets are `bref-ssm:` references that the Bref secrets loader resolves from
     // Parameter Store when the function starts (ADR-0016); only their paths are stored here.
     const secret = (key: string): string => `bref-ssm:${parameterPath(environment, key)}`;
+
+    // The cluster is private, so both functions run in the VPC's private subnets;
+    // the NAT instance gives them outbound access to SSM and AppSync.
+    const network = {
+      vpc: props.vpc,
+      vpcSubnets: { subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS },
+      securityGroups: [props.databaseClientSecurityGroup],
+    };
 
     const functionEnvironment: Record<string, string> = {
       APP_ENV: 'prod',
@@ -76,6 +87,7 @@ export class ApiStack extends cdk.Stack {
       memorySize: 1024,
       timeout: cdk.Duration.seconds(28),
       environment: functionEnvironment,
+      ...network,
     });
 
     const consoleFunction = new ConsoleFunction(this, 'ConsoleFunction', {
@@ -85,6 +97,7 @@ export class ApiStack extends cdk.Stack {
       memorySize: 1024,
       timeout: cdk.Duration.minutes(15),
       environment: functionEnvironment,
+      ...network,
     });
 
     // The secrets loader reads the `bref-ssm:` parameters with GetParameters.

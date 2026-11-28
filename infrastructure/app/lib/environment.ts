@@ -39,3 +39,15 @@ export const environments: readonly DeploymentEnvironment[] = [
 export function parameterPath(environment: DeploymentEnvironment, key: string): string {
   return `/${PROJECT_SLUG}/${environment.name}/${key}`;
 }
+
+/**
+ * The platform (`infrastructure/platform/`) owns the network and the Aurora cluster, and
+ * publishes how to reach them under `/platform/database/<key>`.
+ */
+export const PLATFORM_VPC_NAME = 'platform';
+
+export const PLATFORM_DATABASE_PORT = 5432;
+
+export function platformParameterPath(key: string): string {
+  return `/platform/database/${key}`;
+}

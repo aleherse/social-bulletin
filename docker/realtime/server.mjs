@@ -202,7 +202,7 @@ export function createRealtimeServer({ authorizer, keepAliveMs = KEEP_ALIVE_MS }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const { createHandler } = await import(
-    process.env.REALTIME_AUTHORIZER ?? '/app/infrastructure/lambda/realtime-authorizer/handler.mjs'
+    process.env.REALTIME_AUTHORIZER ?? '/app/infrastructure/app/lambda/realtime-authorizer/handler.mjs'
   );
   const publicKeyFile = process.env.JWT_PUBLIC_KEY_FILE ?? '/app/apps/api/config/jwt/public.pem';
 

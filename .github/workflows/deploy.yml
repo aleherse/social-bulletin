@@ -48,7 +48,7 @@ jobs:
         run: php bin/console cache:warmup --env=prod --no-debug
 
       - name: Install infrastructure dependencies
-        working-directory: infrastructure
+        working-directory: infrastructure/app
         run: npm ci
 
       - name: Configure AWS credentials
@@ -58,7 +58,7 @@ jobs:
           aws-region: eu-west-1
 
       - name: Deploy live stacks
-        working-directory: infrastructure
+        working-directory: infrastructure/app
         run: npx cdk deploy social-bulletin-database 'social-bulletin-live-*' --require-approval never
 
       - name: Run database migrations

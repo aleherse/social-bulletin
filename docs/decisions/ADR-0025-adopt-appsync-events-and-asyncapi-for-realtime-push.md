@@ -17,7 +17,7 @@ and it must keep local development and CI free of paid or cloud-only dependencie
 ## Decision
 
 - The websocket SHALL carry server events only: commands and queries stay on HTTP, and only `apps/api` publishes.
-- Production SHALL use AWS AppSync Events, created by a realtime stack in `infrastructure/` for `live` and `preview`.
+- Production SHALL use AWS AppSync Events, created by a realtime stack in `infrastructure/app/` for `live` and `preview`.
 - `packages/core` SHALL define a port for publishing notifications.
   `apps/api` SHALL provide an AppSync adapter for production and a lightweight websocket container for local development and CI.
   LocalStack SHALL NOT be required.

@@ -54,11 +54,21 @@ and need no servers to patch.
 ### Database
 
 - The database SHALL be one Aurora Serverless v2 cluster with one writer and no reader, using cost-optimised settings.
+- The cluster, its VPC and the NAT instance SHALL belong to a shared platform, deployed from `infrastructure/platform/`
+  as the `platform-database` stack, so several projects use one cluster instead of one each.
+  The platform publishes how to reach it under `/platform/database/` in Parameter Store.
 - The cluster SHALL be shared by both environments,
   each with its own PostgreSQL database (`bulletin_live`, `bulletin_preview`).
 - It SHALL scale to zero capacity after five idle minutes,
   so the first request after a pause waits for it to resume.
-- It SHALL live in its own `social-bulletin-database` stack and be retained on deletion.
+- It SHALL be retained on deletion.
+  This project's own `social-bulletin-database` stack holds only its secrets, parameters and security group,
+  and needs the platform deployed first.
+- The cluster SHALL be private: it sits in private subnets with no public address,
+  and only each project's own Lambda security group may reach it.
+- Both Lambdas SHALL run in the same VPC's private subnets.
+  One fck-nat instance (`t4g.nano`) SHALL give them outbound access to Parameter Store and AppSync,
+  instead of a managed NAT gateway, to keep the idle cost to a few dollars a month.
 - Each environment SHALL connect as its own PostgreSQL role that owns only its own database.
   The roles and the `preview` database are created once by hand with the master credentials, never by the deployment
   (`docs/engineering/infrastructure/database-bootstrap.md`).
@@ -83,6 +93,10 @@ and need no servers to patch.
 - Production console tasks run through a Bref console Lambda.
 - The package must contain the warmed production cache,
   so the deploy workflow's warm-up step is mandatory and every code or configuration change needs a fresh build.
+- The NAT instance is a single point of failure for outbound access:
+  while it is replaced, the functions cannot read Parameter Store on a cold start.
+  Move to a managed NAT gateway if that becomes unacceptable.
+- The one-off bootstrap reaches the private cluster by SSM port forwarding through the NAT instance.
 - Aurora Serverless v2 provides managed relational storage.
   A paused cluster adds roughly 15 seconds to the first request after a quiet spell.
 - Parameter Store values are resolved once per cold start,
