@@ -4,7 +4,7 @@ import { after, before, describe, it } from 'node:test';
 
 import { WebSocket } from 'ws';
 
-import { createHandler } from '../../infrastructure/lambda/realtime-authorizer/handler.mjs';
+import { createHandler } from '../../infrastructure/app/lambda/realtime-authorizer/handler.mjs';
 import { createRealtimeServer } from './server.mjs';
 
 const USER = 'user-1';

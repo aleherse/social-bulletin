@@ -79,7 +79,8 @@ deps: ## Install Composer and npm dependencies and the JWT key pair
 	$(RUN_NODE) sh -ec '\
 		npm install --no-audit --no-fund --prefix /app/apps/web; \
 		npm install --no-audit --no-fund --prefix /app/apps/docs; \
-		npm install --no-audit --no-fund --prefix /app/infrastructure; \
+		npm install --no-audit --no-fund --prefix /app/infrastructure/app; \
+		npm install --no-audit --no-fund --prefix /app/infrastructure/platform; \
 		npm install --no-audit --no-fund --prefix /app/docker/realtime'
 
 .PHONY: hooks
@@ -222,7 +223,7 @@ web-prettier: ## Apply (locally) or check (CI) frontend formatting with Prettier
 
 .PHONY: infra-test
 infra-test: ## Run the infrastructure tests: CDK template assertions and the realtime authorizer (node:test)
-	$(COMPOSE) run --rm --no-deps --workdir /app/infrastructure node npm test
+	$(COMPOSE) run --rm --no-deps --workdir /app/infrastructure/app node npm test
 
 .PHONY: realtime-test
 realtime-test: ## Run the local AppSync Events stand-in's tests (node:test)
@@ -230,7 +231,8 @@ realtime-test: ## Run the local AppSync Events stand-in's tests (node:test)
 
 .PHONY: infra-tsc
 infra-tsc: ## Type-check the AWS CDK infrastructure app (whole project only)
-	$(COMPOSE) run --rm --no-deps --workdir /app/infrastructure node npm run typecheck
+	$(COMPOSE) run --rm --no-deps --workdir /app/infrastructure/app node npm run typecheck
+	$(COMPOSE) run --rm --no-deps --workdir /app/infrastructure/platform node npm run typecheck
 
 .PHONY: tests
 tests: ## Run the five test suites against the development stack
@@ -333,7 +335,7 @@ ci-down: ## Remove the gate's containers, network and database volume, keeping i
 
 .PHONY: clean
 clean: ## Safely remove recreated local artefacts and dependencies
-	rm -rf apps/api/vendor packages/core/vendor apps/web/node_modules apps/web/dist infrastructure/node_modules node_modules apps/api/var apps/api/.install.lock apps/web/.install.lock .deptrac.cache
+	rm -rf apps/api/vendor packages/core/vendor apps/web/node_modules apps/web/dist infrastructure/app/node_modules infrastructure/platform/node_modules node_modules apps/api/var apps/api/.install.lock apps/web/.install.lock .deptrac.cache
 
 .PHONY: destroy
 destroy: ## Delete all containers, volumes and artefacts, including the gate's

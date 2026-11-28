@@ -66,7 +66,7 @@ export class FrontendStack extends cdk.Stack {
     });
 
     new s3deploy.BucketDeployment(this, 'DeployAssets', {
-      sources: [s3deploy.Source.asset(path.join(__dirname, '../../apps/web/dist'))],
+      sources: [s3deploy.Source.asset(path.join(__dirname, '../../../apps/web/dist'))],
       destinationBucket: bucket,
       distribution,
       distributionPaths: ['/*'],
