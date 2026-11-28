@@ -27,6 +27,7 @@ The ones agents need most:
 | `make openapi`    | Regenerate `apps/docs/openapi.json`; `make openapi-check` fails when it is stale |
 | `make map-data`   | Build the real places from OpenStreetMap                                         |
 | `make map-import` | Load the built places into the dev database                                      |
+| `make db-tunnel`  | Host-side: tunnel `localhost:15432` to the shared platform database (needs the AWS CLI and Session Manager plugin) |
 | `make infra-test` | Infrastructure tests: CDK template assertions and the realtime authorizer (node:test) |
 | `make realtime-test` | Tests of the local AppSync Events stand-in (node:test) |
 | `make asyncapi`   | Regenerate `apps/docs/asyncapi.json`; `make asyncapi-check` fails when it is stale |
