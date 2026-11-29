@@ -66,6 +66,24 @@ REVOKE bulletin_preview FROM platform_admin;
 SQL
 ```
 
+PostGIS is the one extension the migrations need, and RDS only lets `rds_superuser` create it,
+so create it per database as the master user, before the first migration
+(`CREATE EXTENSION IF NOT EXISTS` in the migration is then a no-op).
+The roles revoked `CONNECT` from everyone else, so the master user grants itself access for the duration:
+
+```sql
+-- On the `postgres` database, as platform_admin:
+GRANT CONNECT ON DATABASE bulletin_live TO platform_admin;
+GRANT CONNECT ON DATABASE bulletin_preview TO platform_admin;
+
+-- Then, connected to bulletin_live and again to bulletin_preview:
+CREATE EXTENSION IF NOT EXISTS postgis WITH SCHEMA public;
+
+-- Back on `postgres`:
+REVOKE CONNECT ON DATABASE bulletin_live FROM platform_admin;
+REVOKE CONNECT ON DATABASE bulletin_preview FROM platform_admin;
+```
+
 Then run the migrations for each environment through its console Lambda.
 
 A new project repeats the second block with its own roles and databases;
