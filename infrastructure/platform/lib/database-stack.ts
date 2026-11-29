@@ -39,6 +39,14 @@ export class DatabaseStack extends cdk.Stack {
       ],
     });
 
+    // The construct leaves the NAT instance's security group closed, so the private subnets'
+    // internet traffic would be dropped without this rule.
+    natProvider.connections.allowFrom(
+      ec2.Peer.ipv4(vpc.vpcCidrBlock),
+      ec2.Port.allTraffic(),
+      'Private subnets send their internet traffic through the NAT instance',
+    );
+
     // The NAT instance doubles as the bootstrap jump host, so it gets a name that is
     // easy to find; the group's tag overrides the launch template's own.
     for (const node of vpc.node.findAll()) {
