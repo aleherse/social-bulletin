@@ -24,6 +24,11 @@ final class ApiClient
      */
     private array $cookies = [];
 
+    /**
+     * @var array<string, string> request headers carried across requests in one scenario, as `$_SERVER` keys
+     */
+    private array $headers = [];
+
     public function __construct(
         private readonly KernelInterface $kernel,
     ) {
@@ -43,12 +48,17 @@ final class ApiClient
             [],
             [
                 'CONTENT_TYPE' => $contentType,
-            ],
+            ] + $this->headers,
             $body,
         );
 
         $this->response = $this->kernel->handle($request);
         $this->storeResponseCookies();
+    }
+
+    public function setHeader(string $name, string $value): void
+    {
+        $this->headers['HTTP_'.strtoupper(str_replace('-', '_', $name))] = $value;
     }
 
     public function setCookie(string $name, string $value): void
