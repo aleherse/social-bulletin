@@ -35,7 +35,8 @@ and need no servers to patch.
 ### API
 
 - The API SHALL run as a Bref PHP-FPM Lambda behind CloudFront at `LIVE_API_URL`.
-- The Function URL SHALL use `AWS_IAM` auth, with CloudFront signing origin requests through origin access control,
+- The Function URL SHALL have no authentication of its own, and the API SHALL refuse every request that lacks the
+  `X-Origin-Verify` header carrying a generated secret that only CloudFront and the API know,
   so the API is reachable only through CloudFront.
 - Console commands SHALL run through a Bref console Lambda,
   so production migrations can be invoked after deploy.
@@ -89,7 +90,11 @@ and need no servers to patch.
 - Map tiles come from OpenStreetMap's tile servers
   ([ADR-0024](ADR-0024-use-openstreetmap-tiles-and-self-hosted-place-lookup.md));
   only the places file lives in AWS.
-- The API runs on Bref PHP-FPM Lambda through CloudFront and cannot be called directly on its Function URL.
+- The API runs on Bref PHP-FPM Lambda through CloudFront.
+  Its Function URL is public, so the shared secret is the only barrier to calling it directly:
+  it lives in Secrets Manager, is resolved by CloudFormation into the CloudFront header and the Lambda environment,
+  and is therefore readable by anyone who can read the function's configuration.
+  Rotating it means redeploying the stack.
 - Production console tasks run through a Bref console Lambda.
 - The package must contain the warmed production cache,
   so the deploy workflow's warm-up step is mandatory and every code or configuration change needs a fresh build.

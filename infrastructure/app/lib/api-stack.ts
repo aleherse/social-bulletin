@@ -10,6 +10,7 @@ import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as route53 from 'aws-cdk-lib/aws-route53';
+import * as secretsmanager from 'aws-cdk-lib/aws-secretsmanager';
 import * as targets from 'aws-cdk-lib/aws-route53-targets';
 import { Construct } from 'constructs';
 
@@ -65,6 +66,15 @@ export class ApiStack extends cdk.Stack {
       securityGroups: [props.databaseClientSecurityGroup],
     };
 
+    // The Function URL is public: CloudFront cannot sign POST and PUT bodies for an IAM-authenticated
+    // one, so the API instead refuses requests that lack this secret, which only CloudFront adds.
+    const originSecret = new secretsmanager.Secret(this, 'OriginVerifySecret', {
+      description: `Shared by CloudFront and the ${environment.name} API to prove a request came through CloudFront`,
+      generateSecretString: { excludePunctuation: true, passwordLength: 48 },
+    });
+    // CloudFormation resolves the Secrets Manager reference at deploy time; the value is never in the template.
+    const originSecretValue = originSecret.secretValue.unsafeUnwrap();
+
     const functionEnvironment: Record<string, string> = {
       APP_ENV: 'prod',
       APP_SECRET: secret('app-secret'),
@@ -78,6 +88,7 @@ export class ApiStack extends cdk.Stack {
       // ADR-0025: the API publishes to AppSync Events and hands browsers the websocket endpoint.
       REALTIME_PUBLISH_URL: `https://${environment.realtimeDomainName}/event`,
       REALTIME_WS_URL: `wss://${environment.realtimeDomainName}/event/realtime`,
+      ORIGIN_VERIFY_SECRET: originSecretValue,
     };
 
     const apiFunction = new PhpFpmFunction(this, 'ApiFunction', {
@@ -122,12 +133,14 @@ export class ApiStack extends cdk.Stack {
     props.realtimeApi.grantPublish(consoleFunction);
 
     const functionUrl = apiFunction.addFunctionUrl({
-      authType: lambda.FunctionUrlAuthType.AWS_IAM,
+      authType: lambda.FunctionUrlAuthType.NONE,
     });
 
     const distribution = new cloudfront.Distribution(this, 'Distribution', {
       defaultBehavior: {
-        origin: origins.FunctionUrlOrigin.withOriginAccessControl(functionUrl),
+        origin: new origins.FunctionUrlOrigin(functionUrl, {
+          customHeaders: { 'X-Origin-Verify': originSecretValue },
+        }),
         viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
         allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
         cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
