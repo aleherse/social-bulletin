@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Realtime;
 
 use App\Messenger\CommandBus;
+use App\Realtime\PublishFailed;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tests\Support\RecordingHttpClient;
 use SocialBulletin\Core\Application\Movement\Command\CreateMovementCommand;
@@ -99,6 +100,18 @@ final class MovementNotificationsTest extends IntegrationTestCase
         $key = hash_hmac('sha256', 'aws4_request', hash_hmac('sha256', $service, hash_hmac('sha256', $region, hash_hmac('sha256', $day, 'AWS4'.$_SERVER['AWS_SECRET_ACCESS_KEY'], true), true), true), true);
 
         self::assertSame(hash_hmac('sha256', $stringToSign, $key), $signature);
+    }
+
+    public function testARejectedPublishSaysWhatAppSyncAnswered(): void
+    {
+        $this->http->respondWith(400, '{"errors":[{"errorType":"BadRequestException","message":"channel is not valid"}]}');
+
+        $this->expectException(PublishFailed::class);
+        $this->expectExceptionMessageMatches('/400.*channel is not valid/s');
+
+        self::service(CommandBus::class)->dispatch(
+            CreateMovementCommand::fromPayload($this->payload(), (string) $this->authorId),
+        );
     }
 
     public function testThePublishRequestIsSignedForAppSync(): void

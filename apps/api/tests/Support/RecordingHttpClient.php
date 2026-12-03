@@ -19,6 +19,10 @@ final class RecordingHttpClient implements HttpClientInterface
 
     private readonly MockHttpClient $inner;
 
+    private int $status = 200;
+
+    private string $body = '{"successful":[],"failed":[]}';
+
     public function __construct()
     {
         $this->inner = new MockHttpClient(function (string $method, string $url, array $options): MockResponse {
@@ -29,8 +33,16 @@ final class RecordingHttpClient implements HttpClientInterface
                 'body' => (string) $options['body'],
             ];
 
-            return new MockResponse('{"successful":[],"failed":[]}');
+            return new MockResponse($this->body, [
+                'http_code' => $this->status,
+            ]);
         });
+    }
+
+    public function respondWith(int $status, string $body): void
+    {
+        $this->status = $status;
+        $this->body = $body;
     }
 
     /**
