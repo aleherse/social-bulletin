@@ -24,6 +24,8 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  */
 final readonly class AppSyncEventsPublisher implements NotificationPublisher
 {
+    private const LONGEST_ANSWER = 1500;
+
     private CredentialProvider $credentials;
 
     private SignerV4 $signer;
@@ -63,10 +65,21 @@ final readonly class AppSyncEventsPublisher implements NotificationPublisher
             ?? throw new PublishFailed('No AWS credentials are available to sign the realtime publish.');
         $this->signer->sign($request, $credentials, new RequestContext());
 
-        $result = $this->httpClient->request('POST', $this->publishUrl, [
+        $response = $this->httpClient->request('POST', $this->publishUrl, [
             'headers' => $request->getHeaders(),
             'body' => $body,
-        ])->toArray();
+        ]);
+
+        if ($response->getStatusCode() >= 300) {
+            throw new PublishFailed(sprintf(
+                'AppSync Events answered %d for "%s": %s',
+                $response->getStatusCode(),
+                $notification->channel(),
+                mb_substr($response->getContent(false), 0, self::LONGEST_ANSWER),
+            ));
+        }
+
+        $result = $response->toArray();
 
         if ([] !== ($result['failed'] ?? [])) {
             throw new PublishFailed(sprintf('AppSync Events rejected the notification for "%s".', $notification->channel()));
