@@ -61,6 +61,46 @@ final class MovementNotificationsTest extends IntegrationTestCase
         $this->assertPublished('submitted', (string) $command->id, at: 1);
     }
 
+    public function testTheSignatureCoversThePathTheRequestIsSentTo(): void
+    {
+        self::service(CommandBus::class)->dispatch(
+            CreateMovementCommand::fromPayload($this->payload(), (string) $this->authorId),
+        );
+
+        $request = $this->http->requests()[0];
+        $headers = [];
+        foreach ($request['headers'] as $line) {
+            [$name, $value] = explode(': ', $line, 2);
+            $headers[strtolower($name)] = $value;
+        }
+        if (1 !== preg_match('#Credential=\w+/(\d{8})/([\w-]+)/(\w+)/aws4_request, SignedHeaders=([\w;-]+), Signature=(\w+)#', $headers['authorization'], $parts)) {
+            self::fail('The publish request carries no SigV4 Authorization header.');
+        }
+        [, $day, $region, $service, $signedHeaders, $signature] = $parts;
+
+        $canonicalHeaders = '';
+        foreach (explode(';', $signedHeaders) as $name) {
+            $canonicalHeaders .= $name.':'.$headers[$name]."\n";
+        }
+        $canonicalRequest = implode("\n", [
+            'POST',
+            parse_url($request['url'], \PHP_URL_PATH),
+            '',
+            $canonicalHeaders,
+            $signedHeaders,
+            hash('sha256', $request['body']),
+        ]);
+        $stringToSign = implode("\n", [
+            'AWS4-HMAC-SHA256',
+            $headers['x-amz-date'],
+            sprintf('%s/%s/%s/aws4_request', $day, $region, $service),
+            hash('sha256', $canonicalRequest),
+        ]);
+        $key = hash_hmac('sha256', 'aws4_request', hash_hmac('sha256', $service, hash_hmac('sha256', $region, hash_hmac('sha256', $day, 'AWS4'.$_SERVER['AWS_SECRET_ACCESS_KEY'], true), true), true), true);
+
+        self::assertSame(hash_hmac('sha256', $stringToSign, $key), $signature);
+    }
+
     public function testThePublishRequestIsSignedForAppSync(): void
     {
         self::service(CommandBus::class)->dispatch(

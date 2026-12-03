@@ -53,11 +53,11 @@ final readonly class AppSyncEventsPublisher implements NotificationPublisher
             'events' => [json_encode($notification->payload(), \JSON_THROW_ON_ERROR)],
         ], \JSON_THROW_ON_ERROR);
 
-        $url = parse_url($this->publishUrl);
-        $request = new Request('POST', $url['path'] ?? '/', [], [
+        $request = new Request('POST', '/', [], [
             'Content-Type' => 'application/json',
         ], StringStream::create($body));
-        $request->setEndpoint(sprintf('%s://%s%s', $url['scheme'] ?? 'https', $url['host'] ?? '', isset($url['port']) ? ':'.$url['port'] : ''));
+        // The endpoint's path, not the constructor's, is the one that gets signed.
+        $request->setEndpoint($this->publishUrl);
 
         $credentials = $this->credentials->getCredentials(Configuration::create([]))
             ?? throw new PublishFailed('No AWS credentials are available to sign the realtime publish.');
