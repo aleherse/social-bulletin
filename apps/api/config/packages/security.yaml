@@ -8,7 +8,7 @@ security:
             pattern: ^/(_profiler|_wdt|assets|build)/
             security: false
         public:
-            pattern: ^/api/(session|logout|doc\.json)$
+            pattern: ^/api/(session|logout|wake|health|doc\.json)$
             security: false
         api:
             pattern: ^/api

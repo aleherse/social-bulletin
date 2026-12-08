@@ -111,6 +111,8 @@ final class OpenApiDocumentTest extends IntegrationTestCase
         );
         self::assertSame([], $this->operation('POST', '/api/session')['security'] ?? null);
         self::assertSame([], $this->operation('POST', '/api/logout')['security'] ?? null);
+        self::assertSame([], $this->operation('GET', '/api/wake')['security'] ?? null);
+        self::assertSame([], $this->operation('GET', '/api/health')['security'] ?? null);
         self::assertArrayNotHasKey('security', $this->operation('GET', '/api/me'));
     }
 
