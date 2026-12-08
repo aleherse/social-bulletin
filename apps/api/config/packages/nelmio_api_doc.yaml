@@ -26,6 +26,43 @@ nelmio_api_doc:
                                 Set-Cookie:
                                     description: Expires the `token` cookie.
                                     schema: { type: string }
+            /api/health:
+                get:
+                    security: []
+                    summary: Report that the API is running, without touching the database.
+                    responses:
+                        '200':
+                            description: The API is up.
+                            content:
+                                application/json:
+                                    schema:
+                                        type: object
+                                        required: [status]
+                                        properties:
+                                            status: { type: string, example: ok }
+            /api/wake:
+                get:
+                    security: []
+                    summary: Wake the database, then report whether it answers.
+                    responses:
+                        '200':
+                            description: The API is up and the database answers.
+                            content:
+                                application/json:
+                                    schema:
+                                        type: object
+                                        required: [status]
+                                        properties:
+                                            status: { type: string, example: ok }
+                        '503':
+                            description: The database does not answer.
+                            content:
+                                application/json:
+                                    schema:
+                                        type: object
+                                        required: [status]
+                                        properties:
+                                            status: { type: string, example: unavailable }
         components:
             securitySchemes:
                 cookieAuth:

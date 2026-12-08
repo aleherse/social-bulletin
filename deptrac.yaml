@@ -3,7 +3,8 @@
 # ADR-0021: inside packages/core, Application may use Domain; Domain never reaches back into Application.
 # Framework reaches core through Application only, plus the domain errors it maps to status codes (DomainError).
 # Likewise the event port and marker (DomainEvents), which apps/api implements to publish what the domain records.
-# Only apps/api/src/Database, the DBAL driver middleware, reaches DBAL from the app; the rest of it never does.
+# Only apps/api/src/Database (the DBAL driver middleware) and the controllers in apps/api/src/Controller/System reach DBAL from the app;
+# the rest of it never does.
 # Providers read; they never touch a repository (ADR-0021), and nothing in apps/api injects one either.
 deptrac:
   paths:
@@ -20,6 +21,13 @@ deptrac:
           must_not:
             - type: layer
               value: Database
+            - type: layer
+              value: System
+
+    - name: System
+      collectors:
+        - type: directory
+          value: apps/api/src/Controller/System/.*
 
     - name: Database
       collectors:
@@ -110,6 +118,7 @@ deptrac:
   ruleset:
     Framework: [Application, DomainError, DomainEvents, Symfony, SymfonyContracts, SymfonyUid, Doctrine, Psr, Assert]
     Database: [DBAL, Psr]
+    System: [Symfony, Doctrine, DBAL, Psr]
     Application: [Provider, Domain, DomainError, Repository, SymfonyContracts, SymfonyUid, Psr, Assert]
     Provider: [Application, Domain, DomainError, SymfonyContracts, SymfonyUid, DBAL, Psr, Assert]
     Repository: [Domain, DomainError, DomainEvents, SymfonyContracts, SymfonyUid, DBAL, Psr, Assert]

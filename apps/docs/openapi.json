@@ -123,6 +123,81 @@
                 "security": []
             }
         },
+        "/api/health": {
+            "get": {
+                "summary": "Report that the API is running, without touching the database.",
+                "operationId": "get_api_health",
+                "responses": {
+                    "200": {
+                        "description": "The API is up.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "status"
+                                    ],
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "ok"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
+        "/api/wake": {
+            "get": {
+                "summary": "Wake the database, then report whether it answers.",
+                "operationId": "get_api_wake",
+                "responses": {
+                    "200": {
+                        "description": "The API is up and the database answers.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "status"
+                                    ],
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "ok"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "The database does not answer.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "required": [
+                                        "status"
+                                    ],
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "unavailable"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
         "/api/movements": {
             "get": {
                 "operationId": "get_api_movements_list",
