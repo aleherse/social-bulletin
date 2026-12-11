@@ -12,5 +12,15 @@
     "@asyncapi/react-component": "^3.2.3",
     "@redocly/cli": "^2.71.0",
     "@scalar/api-reference": "1.76.0"
+  },
+  "allowScripts": {
+    "@asyncapi/cli": false,
+    "@hyperjump/json-pointer": false,
+    "@hyperjump/json-schema": false,
+    "@hyperjump/json-schema-core": false,
+    "@hyperjump/pact": false,
+    "@scarf/scarf": false,
+    "vue-demi": false,
+    "yarn": false
   }
 }
