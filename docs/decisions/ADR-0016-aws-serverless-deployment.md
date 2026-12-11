@@ -17,7 +17,18 @@ and need no servers to patch.
 - Two separate environments SHALL exist, `live` and `preview`.
   They share one database cluster but never a database.
 - AWS CDK SHALL be the deployment source of truth.
-- Deployment SHALL be triggered from a GitHub action on merge into `live`.
+- Deployment SHALL be triggered from the GitHub deploy workflow on push to `live` or `preview`,
+  deploying the environment of the same name into the GitHub environment of the same name.
+  Each GitHub environment SHALL accept deployments only from its own branch.
+- The workflow SHALL reach AWS through GitHub OIDC, never long-lived keys,
+  with one role per environment that trusts only its own GitHub environment.
+  The roles live in the `social-bulletin-github` stack, which is deployed by hand and never by the workflow.
+- A deploy role SHALL only assume the CDK bootstrap roles (deploy, file publishing and lookup, in both regions),
+  read its environment's stack outputs, invoke its console Lambda and write its map-data bucket.
+  CDK context lookups SHALL run in the workflow through the bootstrap lookup role,
+  so this app's `cdk.context.json` is not committed.
+- The platform (`infrastructure/platform/`) SHALL be deployed by hand and SHALL commit its `cdk.context.json`,
+  so a later deploy keeps the NAT instance's image instead of replacing the instance with a newer one.
 - Every stack SHALL deploy to `eu-west-1` (Ireland),
   except the ACM certificates, which CloudFront and the AppSync custom domain only accept from `us-east-1`.
   Those live in a per-environment `certificates` stack there, referenced across regions.
@@ -42,8 +53,9 @@ and need no servers to patch.
   so production migrations can be invoked after deploy.
 - Both Lambdas SHALL be declared with the `@bref.sh/constructs` constructs,
   so the Bref layers and PHP version are upgraded through that package.
-- The deploy workflow SHALL install production dependencies and warm the production cache
-  (`cache:warmup --env=prod`) before synth.
+- The deploy workflow SHALL install production dependencies, then clear and warm the production cache
+  (`cache:clear` and `cache:warmup`, both `--env=prod --no-debug`) before synth,
+  because a warmed cache without debug is never rebuilt when sources change.
   The warmed `var/cache/prod` SHALL ship in the Lambda package,
   because the Lambda filesystem is read-only and the container cannot be compiled at runtime.
 
@@ -86,6 +98,15 @@ and need no servers to patch.
 ## Consequences
 
 - Both `eu-west-1` and `us-east-1` must be CDK-bootstrapped.
+- The bootstrap deploy role can deploy any stack in the account,
+  so the per-environment roles decide who may start a deploy, not what CloudFormation may change:
+  the GitHub environments' branch rules are what keep a `preview` push from reaching `live`.
+- The shared `social-bulletin-database` stack deploys as a dependency of either environment's stacks,
+  so it is updated by whichever environment deploys first after it changes.
+- Every deploy also looks up the VPC, the platform's parameters and the hosted zone,
+  so the platform must be deployed before the first run of either environment.
+- The deploy workflow fails when the migrations fail,
+  after the stacks are already updated; the previous code is not restored.
 - Frontend assets are served from S3 through CloudFront.
 - Map tiles come from OpenStreetMap's tile servers
   ([ADR-0024](ADR-0024-use-openstreetmap-tiles-and-self-hosted-place-lookup.md));

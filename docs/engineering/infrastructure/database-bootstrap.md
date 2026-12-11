@@ -4,7 +4,7 @@ Every project shares one Aurora cluster, deployed from `infrastructure/platform/
 ([ADR-0016](../../decisions/ADR-0016-aws-serverless-deployment.md)).
 CloudFormation cannot create PostgreSQL roles or databases,
 so each project runs the steps below once, by hand, after deploying the platform and its own database stack.
-The deployment never does it, and the GitHub workflow does not either.
+The deployment never does it, and the [GitHub deploy workflow](github-deploy.md) does not either.
 
 ## What the platform provides
 
