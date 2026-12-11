@@ -11,7 +11,9 @@ on:
 
 concurrency:
   group: branch-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
+  # A push to `live` or `preview` ends in a deploy, which must never be
+  # cancelled midway: a newer push waits for it instead.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions: {}
 
@@ -93,3 +95,14 @@ jobs:
 
       - name: Run the full gate
         run: make ci
+
+  # ADR-0016: an environment deploys only from a push its gate has passed.
+  deploy:
+    name: Deploy
+    needs: gate
+    if: ${{ github.event_name == 'push' && (github.ref_name == 'live' || github.ref_name == 'preview') }}
+    uses: ./.github/workflows/deploy.yml
+    permissions:
+      contents: read
+      # Lets the deploy exchange its OIDC token for the environment's AWS role.
+      id-token: write

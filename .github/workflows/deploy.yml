@@ -1,5 +1,6 @@
-# ADR-0016: deployment runs through AWS CDK on push to `live` or `preview`,
-# into the GitHub environment of the same name, whose AWS_DEPLOY_ROLE_ARN
+# ADR-0016: deployment runs through AWS CDK once `make ci` passes on a push to
+# `live` or `preview` (ci.yml calls this workflow after its gate), into the
+# GitHub environment of the same name, whose AWS_DEPLOY_ROLE_ARN
 # variable names that environment's role in the `social-bulletin-github` stack.
 #
 # Needs, once and by hand: the `platform-database` stack (infrastructure/platform),
@@ -8,13 +9,9 @@
 name: Deploy
 
 on:
-  push:
-    branches: [live, preview]
+  workflow_call:
+  # Redeploys the branch it is started from, without the gate.
   workflow_dispatch:
-
-concurrency:
-  group: deploy-${{ github.ref_name }}
-  cancel-in-progress: false
 
 permissions:
   id-token: write
@@ -25,6 +22,11 @@ jobs:
     name: Deploy ${{ github.ref_name }}
     if: ${{ github.ref_name == 'live' || github.ref_name == 'preview' }}
     runs-on: ubuntu-latest
+    # On the job, not the workflow: a called workflow's own group would be
+    # judged inside the caller's run.
+    concurrency:
+      group: deploy-${{ github.ref_name }}
+      cancel-in-progress: false
     environment: ${{ github.ref_name }}
     env:
       ENVIRONMENT: ${{ github.ref_name }}

@@ -1,9 +1,14 @@
 # GitHub deploy
 
-`.github/workflows/deploy.yml` deploys an environment when its branch moves:
-a push to `preview` deploys `preview`, a push to `live` deploys `live`
-([ADR-0016](../../decisions/ADR-0016-aws-serverless-deployment.md)).
-Running it by hand (`workflow_dispatch`) redeploys the branch it is started from,
+`.github/workflows/deploy.yml` deploys an environment when its branch moves
+and the gate passes:
+the CI workflow (`ci.yml`) runs `make ci` on every push to `preview` or `live`,
+then calls the deploy workflow for that branch
+([ADR-0015](../../decisions/ADR-0015-adopt-make-ci-merge-gate.md),
+[ADR-0016](../../decisions/ADR-0016-aws-serverless-deployment.md)).
+A failing gate deploys nothing.
+Running the deploy workflow by hand (`workflow_dispatch`) redeploys the branch it is started from
+without the gate,
 and does nothing on any other branch.
 
 ## What a run does
@@ -16,7 +21,7 @@ and does nothing on any other branch.
 4. Runs `doctrine:migrations:migrate` through the console Lambda,
    and fails the run when the invoke reports a function error.
 
-Runs for one environment never overlap; a second push waits for the first run to finish.
+Runs for one environment never overlap; a second push waits for the first run, gate and deploy, to finish.
 
 ## What it does not do
 

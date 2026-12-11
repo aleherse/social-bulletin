@@ -18,6 +18,7 @@ and need no servers to patch.
   They share one database cluster but never a database.
 - AWS CDK SHALL be the deployment source of truth.
 - Deployment SHALL be triggered from the GitHub deploy workflow on push to `live` or `preview`,
+  only after the `make ci` gate ([ADR-0015](ADR-0015-adopt-make-ci-merge-gate.md)) passes on that push,
   deploying the environment of the same name into the GitHub environment of the same name.
   Each GitHub environment SHALL accept deployments only from its own branch.
 - The workflow SHALL reach AWS through GitHub OIDC, never long-lived keys,

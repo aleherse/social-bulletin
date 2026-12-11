@@ -41,8 +41,12 @@ on:
 ```
 
 The gate SHALL skip draft pull requests,
-and SHALL cancel any earlier run on the same branch,
+and SHALL cancel any earlier pull request run on the same branch,
 so a `closed` event only cancels a closed pull request's leftover runs.
+A push to `live` or `preview` SHALL NOT be cancelled:
+its run ends by deploying that environment
+([ADR-0016](ADR-0016-aws-serverless-deployment.md)),
+so a newer push waits for it instead.
 
 The runner SHALL be selected by the `ACTIONS_RUNNER_TARGET` repository variable,
 either `github-hosted` (the default) or `self-hosted`.
