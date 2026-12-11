@@ -1,12 +1,19 @@
-# ADR-0016: deployment runs through AWS CDK on merge into `live`.
+# ADR-0016: deployment runs through AWS CDK on push to `live` or `preview`,
+# into the GitHub environment of the same name, whose AWS_DEPLOY_ROLE_ARN
+# variable names that environment's role in the `social-bulletin-github` stack.
+#
+# Needs, once and by hand: the `platform-database` stack (infrastructure/platform),
+# the database bootstrap and the environment's SSM secrets
+# (docs/engineering/infrastructure/github-deploy.md lists every step).
 name: Deploy
 
 on:
   push:
-    branches: [live]
+    branches: [live, preview]
+  workflow_dispatch:
 
 concurrency:
-  group: deploy-live
+  group: deploy-${{ github.ref_name }}
   cancel-in-progress: false
 
 permissions:
@@ -15,14 +22,29 @@ permissions:
 
 jobs:
   deploy:
-    name: Deploy live
+    name: Deploy ${{ github.ref_name }}
+    if: ${{ github.ref_name == 'live' || github.ref_name == 'preview' }}
     runs-on: ubuntu-latest
+    environment: ${{ github.ref_name }}
+    env:
+      ENVIRONMENT: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Select the environment's API URL
+        run: |
+          case "$ENVIRONMENT" in
+            live) echo 'VITE_API_URL=https://api.social.aleherse.com' >> "$GITHUB_ENV" ;;
+            preview) echo 'VITE_API_URL=https://preview.api.social.aleherse.com' >> "$GITHUB_ENV" ;;
+          esac
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            apps/web/package-lock.json
+            infrastructure/app/package-lock.json
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -31,8 +53,6 @@ jobs:
 
       - name: Build frontend assets
         working-directory: apps/web
-        env:
-          VITE_API_URL: https://api.social.aleherse.com
         run: |
           npm ci
           npm run build
@@ -41,11 +61,14 @@ jobs:
         working-directory: apps/api
         run: composer install --no-dev --optimize-autoloader --no-interaction
 
-      # Lambda's filesystem is read-only, so the container is compiled here
-      # and shipped in the package instead of being built on every cold start.
+      # Lambda's filesystem is read-only, so the container is compiled here and
+      # shipped in the package. Without --debug a warmed cache is never rebuilt
+      # when sources change, so it is cleared first.
       - name: Warm the API cache
         working-directory: apps/api
-        run: php bin/console cache:warmup --env=prod --no-debug
+        run: |
+          php bin/console cache:clear --env=prod --no-debug
+          php bin/console cache:warmup --env=prod --no-debug
 
       - name: Install infrastructure dependencies
         working-directory: infrastructure/app
@@ -54,22 +77,27 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: eu-west-1
 
-      - name: Deploy live stacks
+      # The shared `social-bulletin-database` stack deploys with them as a dependency.
+      - name: Deploy the environment's stacks
         working-directory: infrastructure/app
-        run: npx cdk deploy social-bulletin-database 'social-bulletin-live-*' --require-approval never
+        run: npx cdk deploy "social-bulletin-$ENVIRONMENT-*" --require-approval never
 
       - name: Run database migrations
         run: |
           FUNCTION_NAME=$(aws cloudformation describe-stacks \
-            --stack-name social-bulletin-live-api \
+            --stack-name "social-bulletin-$ENVIRONMENT-api" \
             --query "Stacks[0].Outputs[?OutputKey=='ConsoleFunctionName'].OutputValue" \
             --output text)
           aws lambda invoke \
             --function-name "$FUNCTION_NAME" \
             --cli-binary-format raw-in-base64-out \
             --payload '"doctrine:migrations:migrate --no-interaction"' \
-            migration-output.json
-          cat migration-output.json
+            migration-output.json > invoke-result.json
+          cat invoke-result.json migration-output.json
+          if jq -e 'has("FunctionError")' invoke-result.json > /dev/null; then
+            echo "::error::The migrations failed."
+            exit 1
+          fi
