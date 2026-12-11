@@ -34,7 +34,7 @@ A single GitHub Actions workflow, `ci.yml`, SHALL run `make ci` in one job:
 ```yaml
 on:
   push:
-    branches: [main]
+    branches: [live, preview]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, closed]
   workflow_dispatch:
@@ -94,7 +94,7 @@ Include any additional information or notes that may be helpful for deployment.
 
 ## Consequences
 
-- Every pull request and every push to `main` runs the full gate;
+- Every pull request and every push to `live` or `preview` runs the full gate;
   there are no optional checks to request.
 - `make ci` gives the same verdict locally as in CI,
   so contributors can get it without waiting for a runner.

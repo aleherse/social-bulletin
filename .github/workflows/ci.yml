@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [live, preview]
   pull_request:
     # `closed` joins the same concurrency group, cancelling the closed pull
     # request's own leftover runs without starting the gate on it.

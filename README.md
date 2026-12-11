@@ -104,7 +104,7 @@ Run `make db` once after `make init` and after any migration
 (`make tests` runs all five suites against the development stack).
 
 **The full gate** is the only verdict, and it is what CI runs on every pull
-request and push to `main`:
+request and push to `live` or `preview`:
 
 ```sh
 make ci
