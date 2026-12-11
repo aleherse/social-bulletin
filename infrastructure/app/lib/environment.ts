@@ -51,3 +51,9 @@ export const PLATFORM_DATABASE_PORT = 5432;
 export function platformParameterPath(key: string): string {
   return `/platform/database/${key}`;
 }
+
+/** The GitHub repository whose deploy workflow may assume the deploy roles. */
+export const GITHUB_REPOSITORY = 'aleherse/social-bulletin';
+
+/** The CDK bootstrap qualifier both regions were bootstrapped with (the default). */
+export const CDK_QUALIFIER = 'hnb659fds';

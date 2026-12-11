@@ -6,6 +6,7 @@ import { CertificateStack } from '../lib/certificate-stack';
 import { DatabaseStack } from '../lib/database-stack';
 import { CERTIFICATE_REGION, environments, PROJECT_SLUG, REGION } from '../lib/environment';
 import { FrontendStack } from '../lib/frontend-stack';
+import { GithubDeployStack } from '../lib/github-deploy-stack';
 import { RealtimeStack } from '../lib/realtime-stack';
 
 const app = new cdk.App();
@@ -20,6 +21,8 @@ const certificateEnv: cdk.Environment = { account, region: CERTIFICATE_REGION };
 
 // One Aurora cluster serves every environment, each with its own database.
 const database = new DatabaseStack(app, `${PROJECT_SLUG}-database`, { env });
+
+new GithubDeployStack(app, `${PROJECT_SLUG}-github`, { env });
 
 for (const environment of environments) {
   const prefix = `${PROJECT_SLUG}-${environment.name}`;
