@@ -85,19 +85,29 @@ jobs:
         working-directory: infrastructure/app
         run: npx cdk deploy "social-bulletin-$ENVIRONMENT-*" --require-approval never
 
+      # A cluster paused for over a day can take longer to resume than the API's
+      # connection retries wait, so a connection failure (SQLSTATE class 08) is
+      # retried by invoking again; any other failure stops the run at once.
       - name: Run database migrations
         run: |
           FUNCTION_NAME=$(aws cloudformation describe-stacks \
             --stack-name "social-bulletin-$ENVIRONMENT-api" \
             --query "Stacks[0].Outputs[?OutputKey=='ConsoleFunctionName'].OutputValue" \
             --output text)
-          aws lambda invoke \
-            --function-name "$FUNCTION_NAME" \
-            --cli-binary-format raw-in-base64-out \
-            --payload '"doctrine:migrations:migrate --no-interaction"' \
-            migration-output.json > invoke-result.json
-          cat invoke-result.json migration-output.json
-          if jq -e 'has("FunctionError")' invoke-result.json > /dev/null; then
-            echo "::error::The migrations failed."
-            exit 1
-          fi
+          for attempt in 1 2 3; do
+            aws lambda invoke \
+              --function-name "$FUNCTION_NAME" \
+              --cli-binary-format raw-in-base64-out \
+              --payload '"doctrine:migrations:migrate --no-interaction"' \
+              migration-output.json > invoke-result.json
+            cat invoke-result.json migration-output.json
+            if ! jq -e 'has("FunctionError")' invoke-result.json > /dev/null; then
+              exit 0
+            fi
+            if ! grep -q 'SQLSTATE\[08' migration-output.json; then
+              break
+            fi
+            echo "::warning::Attempt $attempt could not reach the database."
+          done
+          echo "::error::The migrations failed."
+          exit 1
