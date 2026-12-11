@@ -48,7 +48,6 @@ services:
         GID: ${HOST_GID:-1000}
     environment:
       DSLR_DATABASE_URL: ${DSLR_DATABASE_URL:-postgresql://bulletin:bulletin@postgres:5432/bulletin}
-      NODE_EXTRA_CA_CERTS: /certs/rootCA.pem
     volumes:
       - .:/app
       - ./docker/certs:/certs:ro
