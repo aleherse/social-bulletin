@@ -12,7 +12,7 @@ RUN apt-get update \
     && pecl install xdebug \
     && docker-php-ext-enable xdebug \
     # ADR-0013: DSLR provides database snapshot/restore for the test suites.
-    && pip3 install --break-system-packages --no-cache-dir psycopg2-binary DSLR \
+    && pip3 install --root-user-action=ignore --break-system-packages --no-cache-dir psycopg2-binary DSLR \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 

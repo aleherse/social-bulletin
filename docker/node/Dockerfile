@@ -5,7 +5,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         python3-pip \
         libnss3-tools \
-    && pip3 install --break-system-packages --no-cache-dir psycopg2-binary DSLR \
+    && pip3 install --root-user-action=ignore --break-system-packages --no-cache-dir psycopg2-binary DSLR \
     && npm install -g npm@latest \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
