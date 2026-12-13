@@ -1,9 +1,10 @@
-// Renders the documentation site into dist/ from sources/: a landing page at /, openapi.json with Scalar at /api/
-// and asyncapi.json with the AsyncAPI React component at /event/. Each page loads its own copy of its bundle,
-// so the site works offline and needs no CDN. `make docs-c4-export` then adds the C4 model at /architecture/,
+// Renders the documentation site into dist/ from sources/: a landing page at /, openapi.json with Scalar at /api/,
+// asyncapi.json with the AsyncAPI React component at /event/ and the schema.dbml browser at /database/.
+// Each page loads its own copy of its bundle, or none, so the site works offline and needs no CDN. `make docs-c4-export` then adds the C4 model at /architecture/,
 // which needs the Structurizr container rather than Node (ADR-0027).
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { build } from 'esbuild';
 
 // The "Try it" console sends its requests here; the document itself lists no servers.
 const apiUrl = process.env.API_URL ?? 'https://dev.api.social.aleherse.com';
@@ -17,6 +18,7 @@ const asyncApi = JSON.parse(await readFile('sources/asyncapi.json', 'utf8')).inf
 await rm('dist', { recursive: true, force: true });
 await mkdir('dist/api', { recursive: true });
 await mkdir('dist/event', { recursive: true });
+await mkdir('dist/database/vendor', { recursive: true });
 
 await cp(scalarBrowser, 'dist/api/scalar', {
   recursive: true,
@@ -84,6 +86,43 @@ await writeFile(
 `,
 );
 
+// database/index.html parses schema.dbml in the browser with @dbml/core; the schema is written into the page,
+// escaped so no `</script>` in a note can end the script early.
+// @dbml/core only ships modules with bare imports, so it is bundled into one script; the rest are the packages' own builds.
+// Its Parser also imports the ANTLR and legacy parsers of the SQL importers (MySQL, Postgres, MSSQL...), 20 MB the page never
+// runs: it only parses 'dbmlv2', which goes through @dbml/parse. They are replaced by stubs that throw if ever called.
+const sqlImporterStubs = {
+  name: 'sql-importer-stubs',
+  setup(esbuild) {
+    esbuild.onLoad({ filter: /@dbml[\\/]core[\\/]lib[\\/]parse[\\/]ANTLR[\\/]ASTGeneration[\\/]index\.mjs$/ }, () => ({
+      contents: "export const parse = () => { throw new Error('SQL import is not bundled in the schema page'); };",
+    }));
+    esbuild.onLoad({ filter: /@dbml[\\/]core[\\/]lib[\\/]parse[\\/]deprecated[\\/]\w+Parser\.mjs$/ }, ({ path: file }) => ({
+      contents: `export const require_${file.match(/(\w+Parser)\.mjs$/)[1]} = () => ({});`,
+    }));
+  },
+};
+const schemaPage = await readFile('database/index.html', 'utf8');
+const schemaPlaceholder = 'window.SCHEMA_DBML = null;';
+if (!schemaPage.includes(schemaPlaceholder)) throw new Error(`database/index.html lost its "${schemaPlaceholder}" placeholder`);
+const schemaSource = JSON.stringify(await readFile('sources/schema.dbml', 'utf8')).replaceAll('<', '\\u003c');
+await writeFile('dist/database/index.html', schemaPage.replace(schemaPlaceholder, () => `window.SCHEMA_DBML = ${schemaSource};`));
+await build({
+  stdin: { contents: "export { Parser } from '@dbml/core';", resolveDir: '.', loader: 'js' },
+  bundle: true,
+  format: 'iife',
+  globalName: 'dbml',
+  platform: 'browser',
+  minify: true,
+  legalComments: 'none',
+  outfile: 'dist/database/vendor/dbml-core.js',
+  plugins: [sqlImporterStubs],
+  logLevel: 'warning',
+});
+await cp(join('node_modules', 'mermaid', 'dist', 'mermaid.min.js'), 'dist/database/vendor/mermaid.min.js');
+await cp(join('node_modules', 'marked', 'lib', 'marked.umd.js'), 'dist/database/vendor/marked.umd.js');
+await cp(join('node_modules', 'dompurify', 'dist', 'purify.min.js'), 'dist/database/vendor/purify.min.js');
+
 const documents = [
   { href: './api/', name: 'HTTP API', title: openApi.title, description: 'OpenAPI reference with a request console.' },
   {
@@ -91,6 +130,12 @@ const documents = [
     name: 'Realtime events',
     title: asyncApi.title,
     description: 'AsyncAPI reference for the notifications pushed to browsers.',
+  },
+  {
+    href: './database/',
+    name: 'Database',
+    title: 'DBML schema',
+    description: 'Every table, column, index, check and relationship of the bulletin schema, with ER diagrams, from apps/docs/sources/schema.dbml.',
   },
   {
     href: './architecture/',
@@ -135,4 +180,6 @@ ${documents
 `,
 );
 
-console.log(`Rendered dist/: landing at /, ${openApi.title} at /api/ for ${apiUrl}, ${asyncApi.title} at /event/; the C4 model follows at /architecture/`);
+console.log(
+  `Rendered dist/: landing at /, ${openApi.title} at /api/ for ${apiUrl}, ${asyncApi.title} at /event/, the database schema at /database/; the C4 model follows at /architecture/`,
+);

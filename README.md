@@ -52,7 +52,8 @@ After setup (`make urls` reprints these):
 - Frontend (Vite dev server): <https://dev.app.social.aleherse.com:3000>
 - API: <https://dev.api.social.aleherse.com>
 - Documentation (built by `make init`): <https://dev.doc.social.aleherse.com>, a landing page linking to
-  the HTTP API reference (Scalar) at `/api/` and the realtime events reference (AsyncAPI) at `/event/`
+  the HTTP API reference (Scalar) at `/api/`, the realtime events reference (AsyncAPI) at `/event/`,
+  the database schema (DBML) at `/database/` and the architecture (C4 model) at `/architecture/`
 
 The host ports are published by `docker-compose.override.yml`
 (copied from `docker-compose.yml.dist`) and set in `.env` (copied from `.env.dist`),
@@ -92,14 +93,23 @@ Deptrac, `tsc -b`, knip, the infrastructure typecheck, `openapi-check` and `asyn
 (`apps/docs/sources/openapi.json` must match the routes and `apps/docs/sources/asyncapi.json` the realtime notifications;
 `make openapi` and `make asyncapi` regenerate them)
 accept no file argument and run whole.
-`make docs-lint` validates the OpenAPI document with Redocly and the AsyncAPI document with the AsyncAPI CLI,
+`make schema-check` needs a migrated database, so `make ci` runs it with the suites:
+`apps/docs/sources/schema.dbml` must match what the migrations built, and `make db` then `make schema` regenerate it (ADR-0029).
+`make docs-lint` validates the OpenAPI document with Redocly, the AsyncAPI document with the AsyncAPI CLI and the DBML schema with `@dbml/core`,
 and `make docs-build` renders the first with Scalar to `apps/docs/dist/api/index.html`, with a request console that sends to `API_URL`
 (default `https://dev.api.social.aleherse.com`; sign in first, the session is a cookie),
 the second to `apps/docs/dist/event/index.html`,
+the DBML schema browser to `apps/docs/dist/database/` (see below),
 the C4 model in `apps/docs/sources/c4_model.dsl` to `apps/docs/dist/architecture/` with Structurizr (ADR-0027),
-and a landing page linking all three to `apps/docs/dist/index.html`.
+and a landing page linking all four to `apps/docs/dist/index.html`.
 `make docs-c4-validate` validates that model on its own;
 a change that adds or removes an app, a data store or an external system updates it (`documentation-architecture-0001`).
+
+The schema browser at `/database/` is one static page, `apps/docs/database/index.html`,
+into which `make docs-build` writes `apps/docs/sources/schema.dbml`; it parses it in the browser (ADR-0029).
+Open it on the documentation site, straight from `apps/docs/dist/database/index.html`,
+or through any static server, e.g. `npx serve apps/docs/dist`;
+after `make schema`, run `make docs-build` again to show the new schema.
 The API and browser suites run on a separate `bulletin_test` database, restored from the same
 DSLR `fixtures` snapshot as the development `bulletin` database (which then also gets the real
 places, when `make map-data` built them); the browser suite uses its own API and frontend at

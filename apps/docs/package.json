@@ -5,13 +5,19 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "lint": "redocly lint sources/openapi.json && ASYNCAPI_METRICS=false asyncapi validate sources/asyncapi.json"
+    "lint": "redocly lint sources/openapi.json && ASYNCAPI_METRICS=false asyncapi validate sources/asyncapi.json && node validate-schema.mjs"
   },
   "devDependencies": {
     "@asyncapi/cli": "^6.3.0",
     "@asyncapi/react-component": "^3.2.3",
+    "@dbml/cli": "^13.1.1",
+    "@dbml/core": "13.1.1",
     "@redocly/cli": "^2.71.0",
-    "@scalar/api-reference": "1.76.0"
+    "@scalar/api-reference": "1.76.0",
+    "dompurify": "3.5.1",
+    "esbuild": "0.28.2",
+    "marked": "18.4.1",
+    "mermaid": "12.4.1"
   },
   "allowScripts": {
     "@asyncapi/cli": false,
@@ -20,6 +26,8 @@
     "@hyperjump/json-schema-core": false,
     "@hyperjump/pact": false,
     "@scarf/scarf": false,
+    "esbuild": false,
+    "oracledb": false,
     "vue-demi": false,
     "yarn": false
   }

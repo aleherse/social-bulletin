@@ -19,8 +19,9 @@ It SHALL run its stages in this order, as declared in the Makefile:
 - `prepare`: container images and dependencies every later stage runs on.
 - `cheap`: every linter, in parallel, reporting every failure.
 - `build`: unit suites, the production bundle and the database snapshot, in parallel.
-- `suites`: the database-backed API and E2E suites, one after the other,
-  since both restore the same snapshot into the same test database.
+- `suites`: the database-backed checks and suites, one after the other:
+  the schema check reads the migrated database (ADR-0029),
+  and the API and E2E suites restore the same snapshot into the same test database.
 
 `make ci` SHALL tear down its containers, network and database volume when it finishes,
 whatever the outcome.

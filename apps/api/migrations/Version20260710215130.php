@@ -30,6 +30,7 @@ final class Version20260710215130 extends AbstractMigration
             )
             SQL);
         $this->addSql('CREATE UNIQUE INDEX users_email_unique ON bulletin.users (LOWER(email))');
+        $this->addSql("COMMENT ON TABLE bulletin.users IS 'Email-only accounts; a session is a JWT cookie (ADR-0011)'");
         $this->addSql("COMMENT ON COLUMN bulletin.users.created_at IS 'UTC'");
     }
 

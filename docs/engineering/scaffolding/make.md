@@ -23,7 +23,7 @@ The ones agents need most:
 | `make web-e2e`    | Playwright against the real API                                                  |
 | `make lint`       | All linters in parallel; narrow with `FILES="..."`                               |
 | `make console`    | Symfony console (`make console cmd="cache:clear"`)                               |
-| `make docs-build` | Render the docs landing page, OpenAPI (Scalar, `/api/`), AsyncAPI (`/event/`) and the C4 model (Structurizr, `/architecture/`) to `apps/docs/dist` |
+| `make docs-build` | Render the docs landing page, OpenAPI (Scalar, `/api/`), AsyncAPI (`/event/`), the DBML schema (`/database/`) and the C4 model (Structurizr, `/architecture/`) to `apps/docs/dist` |
 | `make docs-c4-validate` | Validate the C4 model, `apps/docs/sources/c4_model.dsl`; `make docs-build` renders it at `/architecture/` |
 | `make openapi`    | Regenerate `apps/docs/sources/openapi.json`; `make openapi-check` fails when it is stale |
 | `make map-data`   | Build the real places from OpenStreetMap                                         |
@@ -32,3 +32,4 @@ The ones agents need most:
 | `make infra-test` | Infrastructure tests: CDK template assertions and the realtime authorizer (node:test) |
 | `make realtime-test` | Tests of the local AppSync Events stand-in (node:test) |
 | `make asyncapi`   | Regenerate `apps/docs/sources/asyncapi.json`; `make asyncapi-check` fails when it is stale |
+| `make schema`     | Regenerate `apps/docs/sources/schema.dbml` from the migrated dev database (after `make db`); `make schema-check` fails when it has drifted |
