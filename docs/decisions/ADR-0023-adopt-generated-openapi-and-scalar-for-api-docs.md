@@ -18,8 +18,7 @@ The OpenAPI document SHALL be generated from the routes and rendered by Scalar.
   No request DTO or hand-written schema repeats the fields.
 - Hand-written parts (security scheme, `Set-Cookie` headers, error schema) live in `nelmio_api_doc.yaml`.
 - `make docs-lint` lints the document with Redocly (`@redocly/cli`).
-- `make docs-build` renders `apps/docs/dist`, and `make init` builds it.
-  Its landing page at `/` links the rendered documents, and Scalar (`@scalar/api-reference`) renders this one at `/api/`.
+- Scalar (`@scalar/api-reference`) renders it at `/api/` of the documentation site.
 - Scalar sends its requests with `credentials: 'include'` (`customFetch`),
   and CORS allows `DEV_DOCS_URL` with credentials, so signing in stores the `token` cookie.
 
@@ -29,4 +28,3 @@ The OpenAPI document SHALL be generated from the routes and rendered by Scalar.
 - Scalar replaces Redoc because it offers a console; Swagger UI was not chosen for its heavier, older interface.
 - The console's cookie value field is unused; the security scheme description tells users to sign in first.
 - Two documentation tools (Scalar, Redocly) need to be kept current.
-- Hosting the docs outside local development is not decided yet.
