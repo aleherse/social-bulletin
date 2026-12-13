@@ -24,9 +24,11 @@ await cp(scalarBrowser, 'dist/api/scalar', {
 });
 await cp('sources/openapi.json', 'dist/api/openapi.json');
 
+// Scalar loads Inter and JetBrains Mono from fonts.scalar.com unless told not to; the page uses system fonts instead.
 const configuration = {
   url: './openapi.json',
   servers: [{ url: apiUrl }],
+  withDefaultFonts: false,
 };
 
 // The session is the httpOnly `token` cookie, which a cross-origin request only carries, and the response
