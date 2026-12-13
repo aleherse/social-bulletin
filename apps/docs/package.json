@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "lint": "redocly lint openapi.json && ASYNCAPI_METRICS=false asyncapi validate asyncapi.json"
+    "lint": "redocly lint sources/openapi.json && ASYNCAPI_METRICS=false asyncapi validate sources/asyncapi.json"
   },
   "devDependencies": {
     "@asyncapi/cli": "^6.3.0",

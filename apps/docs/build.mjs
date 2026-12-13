@@ -10,8 +10,8 @@ const apiUrl = process.env.API_URL ?? 'https://dev.api.social.aleherse.com';
 const scalarBrowser = join('node_modules', '@scalar', 'api-reference', 'dist', 'browser');
 const asyncApiComponent = join('node_modules', '@asyncapi', 'react-component');
 
-const openApi = JSON.parse(await readFile('openapi.json', 'utf8')).info;
-const asyncApi = JSON.parse(await readFile('asyncapi.json', 'utf8')).info;
+const openApi = JSON.parse(await readFile('sources/openapi.json', 'utf8')).info;
+const asyncApi = JSON.parse(await readFile('sources/asyncapi.json', 'utf8')).info;
 
 await rm('dist', { recursive: true, force: true });
 await mkdir('dist/api', { recursive: true });
@@ -21,7 +21,7 @@ await cp(scalarBrowser, 'dist/api/scalar', {
   recursive: true,
   filter: (source) => !source.endsWith('.map'),
 });
-await cp('openapi.json', 'dist/api/openapi.json');
+await cp('sources/openapi.json', 'dist/api/openapi.json');
 
 const configuration = {
   url: './openapi.json',
@@ -55,7 +55,7 @@ await writeFile(
 
 await cp(join(asyncApiComponent, 'browser', 'standalone', 'index.js'), 'dist/event/standalone.js');
 await cp(join(asyncApiComponent, 'styles', 'default.min.css'), 'dist/event/default.min.css');
-await cp('asyncapi.json', 'dist/event/asyncapi.json');
+await cp('sources/asyncapi.json', 'dist/event/asyncapi.json');
 
 await writeFile(
   'dist/event/index.html',

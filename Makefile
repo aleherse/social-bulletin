@@ -124,15 +124,15 @@ console: ## Run a Symfony console command, e.g. `make console cmd="cache:clear"`
 	$(COMPOSE) exec --workdir /app/apps/api php php bin/console $(cmd)
 
 .PHONY: openapi
-openapi: ## Regenerate apps/docs/openapi.json, the OpenAPI document of the API
-	$(OPENAPI_DUMP) > apps/docs/openapi.json.tmp && mv apps/docs/openapi.json.tmp apps/docs/openapi.json
+openapi: ## Regenerate apps/docs/sources/openapi.json, the OpenAPI document of the API
+	$(OPENAPI_DUMP) > apps/docs/sources/openapi.json.tmp && mv apps/docs/sources/openapi.json.tmp apps/docs/sources/openapi.json
 
 .PHONY: asyncapi
-asyncapi: ## Regenerate apps/docs/asyncapi.json, the AsyncAPI document of the realtime notifications
-	$(ASYNCAPI_DUMP) > apps/docs/asyncapi.json.tmp && mv apps/docs/asyncapi.json.tmp apps/docs/asyncapi.json
+asyncapi: ## Regenerate apps/docs/sources/asyncapi.json, the AsyncAPI document of the realtime notifications
+	$(ASYNCAPI_DUMP) > apps/docs/sources/asyncapi.json.tmp && mv apps/docs/sources/asyncapi.json.tmp apps/docs/sources/asyncapi.json
 
 .PHONY: docs-lint
-docs-lint: ## Validate apps/docs/openapi.json with Redocly and asyncapi.json with the AsyncAPI CLI (whole project only: it judges the documents)
+docs-lint: ## Validate apps/docs/sources/openapi.json with Redocly and asyncapi.json with the AsyncAPI CLI (whole project only: it judges the documents)
 	$(RUN_NODE) npm run lint --prefix /app/apps/docs
 
 .PHONY: docs-build
@@ -140,12 +140,12 @@ docs-build: ## Render the docs landing page, openapi.json (Scalar, /api/) and as
 	$(RUN_NODE) npm run build --prefix /app/apps/docs
 
 .PHONY: openapi-check
-openapi-check: ## Check apps/docs/openapi.json matches the routes (whole project only: it judges the generated document)
-	@$(OPENAPI_DUMP) | diff -u apps/docs/openapi.json - || { echo "apps/docs/openapi.json is stale: run 'make openapi' and commit it"; exit 1; }
+openapi-check: ## Check apps/docs/sources/openapi.json matches the routes (whole project only: it judges the generated document)
+	@$(OPENAPI_DUMP) | diff -u apps/docs/sources/openapi.json - || { echo "apps/docs/sources/openapi.json is stale: run 'make openapi' and commit it"; exit 1; }
 
 .PHONY: asyncapi-check
-asyncapi-check: ## Check apps/docs/asyncapi.json matches the notifications (whole project only: it judges the generated document)
-	@$(ASYNCAPI_DUMP) | diff -u apps/docs/asyncapi.json - || { echo "apps/docs/asyncapi.json is stale: run 'make asyncapi' and commit it"; exit 1; }
+asyncapi-check: ## Check apps/docs/sources/asyncapi.json matches the notifications (whole project only: it judges the generated document)
+	@$(ASYNCAPI_DUMP) | diff -u apps/docs/sources/asyncapi.json - || { echo "apps/docs/sources/asyncapi.json is stale: run 'make asyncapi' and commit it"; exit 1; }
 
 .PHONY: shell
 shell: ## Open an interactive shell in the PHP container (or another via `make shell service=node`)
