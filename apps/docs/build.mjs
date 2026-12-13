@@ -1,6 +1,7 @@
-// Renders the documentation site into dist/: a landing page at /, openapi.json with Scalar at /api/ and
-// asyncapi.json with the AsyncAPI React component at /event/. Each page loads its own copy of its bundle,
-// so the site works offline and needs no CDN.
+// Renders the documentation site into dist/ from sources/: a landing page at /, openapi.json with Scalar at /api/
+// and asyncapi.json with the AsyncAPI React component at /event/. Each page loads its own copy of its bundle,
+// so the site works offline and needs no CDN. `make docs-c4-export` then adds the C4 model at /architecture/,
+// which needs the Structurizr container rather than Node (ADR-0027).
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -89,6 +90,12 @@ const documents = [
     title: asyncApi.title,
     description: 'AsyncAPI reference for the notifications pushed to browsers.',
   },
+  {
+    href: './architecture/',
+    name: 'Architecture',
+    title: 'C4 model',
+    description: 'System context, containers and the API components, from apps/docs/sources/c4_model.dsl.',
+  },
 ];
 
 await writeFile(
@@ -126,4 +133,4 @@ ${documents
 `,
 );
 
-console.log(`Rendered dist/: landing at /, ${openApi.title} at /api/ for ${apiUrl}, ${asyncApi.title} at /event/`);
+console.log(`Rendered dist/: landing at /, ${openApi.title} at /api/ for ${apiUrl}, ${asyncApi.title} at /event/; the C4 model follows at /architecture/`);

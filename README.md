@@ -95,7 +95,11 @@ accept no file argument and run whole.
 `make docs-lint` validates the OpenAPI document with Redocly and the AsyncAPI document with the AsyncAPI CLI,
 and `make docs-build` renders the first with Scalar to `apps/docs/dist/api/index.html`, with a request console that sends to `API_URL`
 (default `https://dev.api.social.aleherse.com`; sign in first, the session is a cookie),
-the second to `apps/docs/dist/event/index.html`, and a landing page linking both to `apps/docs/dist/index.html`.
+the second to `apps/docs/dist/event/index.html`,
+the C4 model in `apps/docs/sources/c4_model.dsl` to `apps/docs/dist/architecture/` with Structurizr (ADR-0027),
+and a landing page linking all three to `apps/docs/dist/index.html`.
+`make docs-c4-validate` validates that model on its own;
+a change that adds or removes an app, a data store or an external system updates it (`documentation-architecture-0001`).
 The API and browser suites run on a separate `bulletin_test` database, restored from the same
 DSLR `fixtures` snapshot as the development `bulletin` database (which then also gets the real
 places, when `make map-data` built them); the browser suite uses its own API and frontend at

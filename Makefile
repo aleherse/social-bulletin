@@ -22,6 +22,8 @@ RUN_PHP := $(COMPOSE) run --rm --no-deps php
 RUN_NODE := $(COMPOSE) run --rm --no-deps node
 OPENAPI_DUMP := $(COMPOSE) run --rm --no-deps -T --workdir /app/apps/api php php bin/console nelmio:apidoc:dump --format=json
 ASYNCAPI_DUMP := $(COMPOSE) run --rm --no-deps -T --workdir /app/apps/api php php bin/console app:asyncapi:dump
+STRUCTURIZR := $(COMPOSE) run --rm --no-deps -T structurizr
+C4_MODEL := /app/apps/docs/sources/c4_model.dsl
 
 # $(call in_order,<make command>,<targets>): one sub-make per target, one
 # after the other, stopping at the first failure. Prerequisite lists only
@@ -136,8 +138,17 @@ docs-lint: ## Validate apps/docs/sources/openapi.json with Redocly and asyncapi.
 	$(RUN_NODE) npm run lint --prefix /app/apps/docs
 
 .PHONY: docs-build
-docs-build: ## Render the docs landing page, openapi.json (Scalar, /api/) and asyncapi.json (AsyncAPI, /event/) into apps/docs/dist
+docs-build: ## Render the docs landing page, openapi.json (Scalar, /api/), asyncapi.json (AsyncAPI, /event/) and the C4 model (Structurizr, /architecture/) into apps/docs/dist
 	$(RUN_NODE) npm run build --prefix /app/apps/docs
+	+@$(MAKE) docs-c4-export
+
+.PHONY: docs-c4-validate
+docs-c4-validate: ## Validate apps/docs/sources/c4_model.dsl, the C4 model (whole project only: it judges the model)
+	$(STRUCTURIZR) validate -workspace $(C4_MODEL)
+
+.PHONY: docs-c4-export
+docs-c4-export: ## Render apps/docs/sources/c4_model.dsl as the static Structurizr site at apps/docs/dist/architecture (after docs-build's page build, which empties dist)
+	$(STRUCTURIZR) export -workspace $(C4_MODEL) -format static -output /app/apps/docs/dist/architecture
 
 .PHONY: openapi-check
 openapi-check: ## Check apps/docs/sources/openapi.json matches the routes (whole project only: it judges the generated document)
@@ -291,7 +302,7 @@ GATE := $(GATE_ENV) $(MAKE)
 # - suites:  the database-backed suites, one after the other: both restore
 #            the same snapshot into the same database.
 GATE_PREPARE := images deps
-LINT_CHECKS := php-deptrac php-stan php-ecs openapi-check asyncapi-check docs-lint web-tsc web-eslint web-knip web-prettier infra-tsc
+LINT_CHECKS := php-deptrac php-stan php-ecs openapi-check asyncapi-check docs-lint docs-c4-validate web-tsc web-eslint web-knip web-prettier infra-tsc
 GATE_CHEAP := $(LINT_CHECKS)
 GATE_BUILD := php-unit web-unit infra-test realtime-test web-build docs-build db
 GATE_SUITES := api-integration api-tests web-e2e-run

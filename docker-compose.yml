@@ -133,6 +133,15 @@ services:
     volumes:
       - .:/app
 
+  # ADR-0027: validates the C4 model and renders it into the documentation site; never started by `make up`.
+  # Only validate and export run: the image's `server` command needs a paid licence.
+  structurizr:
+    image: structurizr/structurizr:2026.10.26-noble
+    profiles: [tools]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    volumes:
+      - .:/app
+
 volumes:
   social-bulletin-data:
   composer-cache:
