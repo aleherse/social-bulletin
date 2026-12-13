@@ -89,7 +89,7 @@ make web-e2e PATHS=apps/web/e2e/session.spec.ts
 
 Each linter also runs on its own (`make php-stan FILES=...`, `make web-eslint FILES=...`).
 Deptrac, `tsc -b`, knip, the infrastructure typecheck, `openapi-check` and `asyncapi-check`
-(`apps/docs/openapi.json` must match the routes and `apps/docs/asyncapi.json` the realtime notifications;
+(`apps/docs/sources/openapi.json` must match the routes and `apps/docs/sources/asyncapi.json` the realtime notifications;
 `make openapi` and `make asyncapi` regenerate them)
 accept no file argument and run whole.
 `make docs-lint` validates the OpenAPI document with Redocly and the AsyncAPI document with the AsyncAPI CLI,
