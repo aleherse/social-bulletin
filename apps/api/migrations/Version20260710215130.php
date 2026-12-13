@@ -25,11 +25,12 @@ final class Version20260710215130 extends AbstractMigration
             CREATE TABLE bulletin.users (
                 id UUID NOT NULL,
                 email VARCHAR(320) NOT NULL,
-                created_at TIMESTAMPTZ NOT NULL,
+                created_at TIMESTAMP NOT NULL,
                 PRIMARY KEY (id)
             )
             SQL);
         $this->addSql('CREATE UNIQUE INDEX users_email_unique ON bulletin.users (LOWER(email))');
+        $this->addSql("COMMENT ON COLUMN bulletin.users.created_at IS 'UTC'");
     }
 
     public function down(Schema $schema): void

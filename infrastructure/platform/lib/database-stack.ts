@@ -55,9 +55,16 @@ export class DatabaseStack extends cdk.Stack {
       }
     }
 
+    const engine = rds.DatabaseClusterEngine.auroraPostgres({
+      version: rds.AuroraPostgresEngineVersion.of('17.11', '17'),
+    });
     const cluster = new rds.DatabaseCluster(this, 'Cluster', {
-      engine: rds.DatabaseClusterEngine.auroraPostgres({
-        version: rds.AuroraPostgresEngineVersion.of('17.11', '17'),
+      engine,
+      // ADR-0030: UTC is Aurora's default too; stating it keeps a console change from shifting every project's sessions.
+      parameterGroup: new rds.ParameterGroup(this, 'ClusterParameters', {
+        engine,
+        description: 'Shared platform cluster: sessions run in UTC',
+        parameters: { timezone: 'UTC' },
       }),
       writer: rds.ClusterInstance.serverlessV2('writer', {
         instanceIdentifier: DATABASE_INSTANCE_NAME,
