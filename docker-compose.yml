@@ -1,3 +1,4 @@
+# ADR-0030: every container runs in UTC, as Lambda and Aurora do.
 services:
   php:
     build:
@@ -6,6 +7,9 @@ services:
         UID: ${HOST_UID:-1000}
         GID: ${HOST_GID:-1000}
     environment:
+      TZ: UTC
+      # Appends the directory Bref scans in Lambda, so PHP reads the same date.timezone locally.
+      PHP_INI_SCAN_DIR: ":/app/apps/api/php/conf.d"
       XDEBUG_REMOTE_HOST: ${XDEBUG_REMOTE_HOST:-host.docker.internal}
       XDEBUG_REMOTE_PORT: ${XDEBUG_REMOTE_PORT:-9003}
       XDEBUG_DIR: ${XDEBUG_DIR:-/app/var/xdebug}
@@ -47,6 +51,7 @@ services:
         UID: ${HOST_UID:-1000}
         GID: ${HOST_GID:-1000}
     environment:
+      TZ: UTC
       DSLR_DATABASE_URL: ${DSLR_DATABASE_URL:-postgresql://bulletin:bulletin@postgres:5432/bulletin}
     volumes:
       - .:/app
@@ -71,6 +76,7 @@ services:
   nginx:
     build: docker/nginx
     environment:
+      TZ: UTC
       HOST_UID: ${HOST_UID:-1000}
       HOST_GID: ${HOST_GID:-1000}
     volumes:
@@ -103,6 +109,8 @@ services:
   # Local stand-in for AppSync Events (ADR-0025): the API publishes to it, browsers subscribe through nginx.
   realtime:
     build: docker/realtime
+    environment:
+      TZ: UTC
     volumes:
       - .:/app:ro
     healthcheck:
@@ -113,7 +121,10 @@ services:
 
   postgres:
     build: docker/postgres
+    # The server default; initdb would otherwise take the zone from the host as Etc/UTC or a local one.
+    command: ["postgres", "-c", "timezone=UTC", "-c", "log_timezone=UTC"]
     environment:
+      TZ: UTC
       POSTGRES_DB: bulletin
       POSTGRES_USER: bulletin
       POSTGRES_PASSWORD: bulletin
@@ -130,6 +141,8 @@ services:
     build: docker/map
     profiles: [tools]
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    environment:
+      TZ: UTC
     volumes:
       - .:/app
 
@@ -139,6 +152,8 @@ services:
     image: structurizr/structurizr:2026.10.26-noble
     profiles: [tools]
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    environment:
+      TZ: UTC
     volumes:
       - .:/app
 

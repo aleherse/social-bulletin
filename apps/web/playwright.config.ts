@@ -11,6 +11,7 @@ export default defineConfig({
   use: {
     baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'https://test.app.social.aleherse.com',
     trace: 'on-first-retry',
+    timezoneId: 'UTC',
   },
   projects: [
     {

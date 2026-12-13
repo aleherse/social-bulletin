@@ -44,8 +44,8 @@ final class Version20260719210525 extends AbstractMigration
                 area TEXT NOT NULL,
                 location TEXT,
                 status TEXT NOT NULL DEFAULT 'draft',
-                created_at TIMESTAMPTZ NOT NULL,
-                updated_at TIMESTAMPTZ NOT NULL,
+                created_at TIMESTAMP NOT NULL,
+                updated_at TIMESTAMP NOT NULL,
                 PRIMARY KEY (id),
                 CONSTRAINT movements_author_fk
                     FOREIGN KEY (author_id) REFERENCES bulletin.users (id),
@@ -62,6 +62,8 @@ final class Version20260719210525 extends AbstractMigration
             )
             SQL);
         $this->addSql('CREATE INDEX movements_author_idx ON bulletin.movements (author_id)');
+        $this->addSql("COMMENT ON COLUMN bulletin.movements.created_at IS 'UTC'");
+        $this->addSql("COMMENT ON COLUMN bulletin.movements.updated_at IS 'UTC'");
     }
 
     public function down(Schema $schema): void
