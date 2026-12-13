@@ -62,6 +62,11 @@ final class Version20260719210525 extends AbstractMigration
             )
             SQL);
         $this->addSql('CREATE INDEX movements_author_idx ON bulletin.movements (author_id)');
+        $this->addSql("COMMENT ON TABLE bulletin.categories IS 'The managed list of movement categories, seeded by migration'");
+        $this->addSql("COMMENT ON COLUMN bulletin.categories.id IS 'Slug, e.g. animal_rights or cooperative'");
+        $this->addSql("COMMENT ON TABLE bulletin.movements IS 'Movement proposals; moving from draft to proposed requires a description'");
+        $this->addSql("COMMENT ON COLUMN bulletin.movements.description IS 'Raw Markdown; empty while a draft; the domain limits it to 20,000 characters'");
+        $this->addSql("COMMENT ON COLUMN bulletin.movements.location IS 'NULL exactly when the area is international'");
         $this->addSql("COMMENT ON COLUMN bulletin.movements.created_at IS 'UTC'");
         $this->addSql("COMMENT ON COLUMN bulletin.movements.updated_at IS 'UTC'");
     }

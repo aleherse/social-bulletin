@@ -23,8 +23,8 @@ The ADR choosing a document's format and renderer SHALL only name the path it is
   and served by nginx at `DEV_DOCS_URL` (ADR-0000).
 - Each document SHALL own one stable top-level path, `/<name>/`,
   and one entry in the `documents` list of `apps/docs/build.mjs`, which renders the landing page at `/`.
-  The paths today are `/api/` (OpenAPI, Scalar), `/event/` (AsyncAPI, AsyncAPI React component)
-  and `/architecture/` (C4 model, Structurizr).
+  The paths today are `/api/` (OpenAPI, Scalar), `/event/` (AsyncAPI, AsyncAPI React component),
+  `/database/` (DBML, `@dbml/core` and Mermaid in the browser) and `/architecture/` (C4 model, Structurizr).
 - `make docs-build` SHALL be the single entry point that renders the whole site;
   `make init` and the gate's build stage (ADR-0015) call it and nothing else.
   It runs `npm run build` in `apps/docs` first, which empties `dist/` and renders the landing page and the Node-rendered documents,

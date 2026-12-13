@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Database schema</title>
+    <!--
+      ADR-0029: documents apps/docs/sources/schema.dbml, which apps/docs/build.mjs embeds below as SCHEMA_DBML,
+      parsing it in the browser with @dbml/core. Every library comes from ./vendor, copied there by build.mjs
+      from pinned packages (ADR-0028): the page never reaches a CDN, and works from file:// too.
+    -->
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #ffffff;
+        --bg-subtle: #f6f7f9;
+        --bg-hover: #eef0f3;
+        --border: #dfe2e7;
+        --text: #1c2024;
+        --text-muted: #5b636e;
+        --accent: #2563eb;
+        --accent-text: #1d4ed8;
+        --accent-bg: #e8effd;
+        --focus: #2563eb;
+        --badge-pk-bg: #fdf1d8; --badge-pk: #7a4b00;
+        --badge-fk-bg: #e3edfd; --badge-fk: #1d4ed8;
+        --badge-uq-bg: #ece6fb; --badge-uq: #5b34b8;
+        --badge-nn-bg: #e9ecef; --badge-nn: #3d444d;
+        --badge-null-bg: #f3f4f6; --badge-null: #5b636e;
+        --badge-inc-bg: #e2f5ea; --badge-inc: #146c3c;
+        --error-bg: #fdecec; --error-border: #f3b4b4; --error: #8a1c1c;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+        --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+        --bg: #111318;
+        --bg-subtle: #181b21;
+        --bg-hover: #222630;
+        --border: #2d323c;
+        --text: #e6e8eb;
+        --text-muted: #a0a7b2;
+        --accent: #60a5fa;
+        --accent-text: #93c5fd;
+        --accent-bg: #1b2a44;
+        --focus: #60a5fa;
+        --badge-pk-bg: #3b2c0c; --badge-pk: #f5c66b;
+        --badge-fk-bg: #172b4d; --badge-fk: #93c5fd;
+        --badge-uq-bg: #2a1f47; --badge-uq: #c4b1f7;
+        --badge-nn-bg: #2a2f37; --badge-nn: #d1d5db;
+        --badge-null-bg: #20242b; --badge-null: #a0a7b2;
+        --badge-inc-bg: #12321f; --badge-inc: #86e0a8;
+        --error-bg: #3a1515; --error-border: #6b2a2a; --error: #fbb4b4;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; }
+      body { font: 14px/1.5 var(--sans); background: var(--bg); color: var(--text); }
+      a { color: var(--accent-text); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+      main:focus { outline: none; }
+      code, .mono { font-family: var(--mono); font-size: 0.92em; }
+      .skip { position: absolute; left: -999px; }
+      .skip:focus { left: 1rem; top: 0.5rem; z-index: 10; background: var(--bg); padding: 0.25rem 0.5rem; }
+
+      .app { display: grid; grid-template-columns: 17rem 1fr; grid-template-rows: auto 1fr; height: 100vh; }
+      header.top {
+        grid-column: 1 / -1; display: flex; align-items: center; gap: 1rem; padding: 0.6rem 1rem;
+        border-bottom: 1px solid var(--border); background: var(--bg-subtle);
+      }
+      header.top h1 { font-size: 1rem; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      header.top .meta { display: flex; gap: 0.75rem; flex-wrap: wrap; color: var(--text-muted); font-size: 0.85rem; }
+      header.top .spacer { flex: 1; }
+      button {
+        font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border);
+        border-radius: 6px; padding: 0.3rem 0.6rem; cursor: pointer;
+      }
+      button:hover { background: var(--bg-hover); }
+      #menu-button { display: none; }
+
+      nav.sidebar {
+        border-right: 1px solid var(--border); background: var(--bg-subtle); overflow-y: auto;
+        display: flex; flex-direction: column; min-height: 0;
+      }
+      .search { position: sticky; top: 0; padding: 0.75rem; background: var(--bg-subtle); border-bottom: 1px solid var(--border); }
+      .search input {
+        width: 100%; font: inherit; padding: 0.4rem 0.6rem; border-radius: 6px;
+        border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      }
+      .search .hint { color: var(--text-muted); font-size: 0.75rem; margin-top: 0.3rem; }
+      .nav-body { padding: 0.5rem 0.5rem 2rem; }
+      .nav-body h2 { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin: 0.9rem 0.5rem 0.3rem; }
+      .nav-body ul { list-style: none; margin: 0; padding: 0; }
+      .nav-body li a, .nav-body summary {
+        display: block; padding: 0.2rem 0.5rem; border-radius: 5px; color: var(--text);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .nav-body summary { cursor: pointer; font-weight: 600; }
+      .nav-body details ul { margin-left: 0.6rem; }
+      .nav-body li a:hover { background: var(--bg-hover); text-decoration: none; }
+      .nav-body li a[aria-current='page'] { background: var(--accent-bg); color: var(--accent-text); font-weight: 600; }
+      .nav-body li a.active-result { outline: 2px solid var(--focus); outline-offset: -2px; }
+      .nav-body .sub { color: var(--text-muted); }
+      .nav-body .empty { color: var(--text-muted); padding: 0.5rem; }
+
+      main { overflow-y: auto; padding: 1.5rem 2rem 4rem; min-width: 0; }
+      main h2 { font-size: 1.35rem; margin: 0 0 0.25rem; word-break: break-word; }
+      main h3 { font-size: 1rem; margin: 2rem 0 0.6rem; }
+      .subtitle { color: var(--text-muted); margin-bottom: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+      .note { max-width: 60rem; }
+      .note p:first-child { margin-top: 0; }
+      .muted { color: var(--text-muted); }
+
+      .scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+      table.grid { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+      table.grid th, table.grid td { text-align: left; padding: 0.4rem 0.7rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+      table.grid th { background: var(--bg-subtle); font-weight: 600; white-space: nowrap; }
+      table.grid tr:last-child td { border-bottom: 0; }
+      table.grid td.ident { font-family: var(--mono); white-space: nowrap; }
+      table.grid td.type { font-family: var(--mono); color: var(--text-muted); white-space: nowrap; }
+      table.grid td.expr { font-family: var(--mono); font-size: 0.85rem; word-break: break-word; }
+      table.grid tr:target td, table.grid tr.highlight td { background: var(--accent-bg); }
+      table.grid td p { margin: 0 0 0.4rem; }
+      table.grid td p:last-child { margin-bottom: 0; }
+      table.grid td.default { font-family: var(--mono); white-space: nowrap; }
+      table.grid td.note-cell { min-width: 14rem; }
+      table.grid.columns { min-width: 46rem; }
+      .ref-link { white-space: nowrap; }
+
+      .badge {
+        display: inline-block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.02em; line-height: 1.4;
+        padding: 0 0.35rem; border-radius: 4px; margin: 0 0.2rem 0.15rem 0; white-space: nowrap;
+      }
+      .b-pk { background: var(--badge-pk-bg); color: var(--badge-pk); }
+      .b-fk { background: var(--badge-fk-bg); color: var(--badge-fk); }
+      .b-uq { background: var(--badge-uq-bg); color: var(--badge-uq); }
+      .b-nn { background: var(--badge-nn-bg); color: var(--badge-nn); }
+      .b-null { background: var(--badge-null-bg); color: var(--badge-null); }
+      .b-inc { background: var(--badge-inc-bg); color: var(--badge-inc); }
+      .b-group { background: var(--accent-bg); color: var(--accent-text); }
+
+      .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.75rem; }
+      .card {
+        display: block; border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem 0.85rem;
+        color: var(--text); background: var(--bg);
+      }
+      .card:hover { border-color: var(--accent); text-decoration: none; }
+      .card strong { display: block; font-family: var(--mono); font-size: 0.9rem; word-break: break-word; }
+      .card span { display: block; color: var(--text-muted); font-size: 0.82rem; }
+
+      .diagram { border: 1px solid var(--border); border-radius: 8px; padding: 1rem; overflow: auto; background: var(--bg); min-height: 4rem; }
+      .diagram svg { max-width: 100%; height: auto; }
+      .diagram [data-table] { cursor: pointer; }
+      .diagram-toolbar { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; }
+
+      ul.rels { list-style: none; padding: 0; margin: 0; }
+      ul.rels li { padding: 0.3rem 0; border-bottom: 1px solid var(--border); }
+      ul.rels li:last-child { border-bottom: 0; }
+      .card-list { border: 1px solid var(--border); border-radius: 8px; padding: 0.2rem 0.8rem; }
+
+      .error { border: 1px solid var(--error-border); background: var(--error-bg); color: var(--error); border-radius: 8px; padding: 1rem 1.25rem; max-width: 50rem; }
+      .error h2 { color: inherit; }
+      .error pre { white-space: pre-wrap; font-family: var(--mono); }
+
+      @media (max-width: 800px) {
+        .app { grid-template-columns: 1fr; }
+        #menu-button { display: inline-block; }
+        nav.sidebar { display: none; position: fixed; inset: 3rem 0 0 0; z-index: 5; }
+        nav.sidebar.open { display: flex; }
+        main { padding: 1rem; }
+        header.top .meta { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="app">
+      <header class="top">
+        <button id="menu-button" type="button" aria-controls="sidebar" aria-expanded="false">Menu</button>
+        <h1 id="project-name">Database schema</h1>
+        <div class="meta" id="project-meta"></div>
+        <span class="spacer"></span>
+        <button id="theme-button" type="button" aria-label="Switch to dark theme">Dark</button>
+      </header>
+      <nav class="sidebar" id="sidebar" aria-label="Schema">
+        <div class="search" role="search">
+          <label class="skip" for="search">Search tables, columns and notes</label>
+          <input id="search" type="search" placeholder="Search tables, columns, notes" autocomplete="off" />
+          <div class="hint">Press <kbd>/</kbd> to search, <kbd>Esc</kbd> to clear, arrows and Enter to open.</div>
+        </div>
+        <div class="nav-body" id="nav-body"></div>
+      </nav>
+      <main id="main" tabindex="-1"><p class="muted">Loading the schema…</p></main>
+    </div>
+
+    <script>
+      window.SCHEMA_DBML = null; // replaced with the contents of schema.dbml by apps/docs/build.mjs
+    </script>
+    <script src="./vendor/dbml-core.js"></script>
+    <script src="./vendor/marked.umd.js"></script>
+    <script src="./vendor/purify.min.js"></script>
+    <script>
+      'use strict';
+
+      const DIAGRAM_TABLE_LIMIT = 40;
+      const state = { model: null, diagramCache: new Map(), showAllDiagram: false };
+      const main = document.getElementById('main');
+      const navBody = document.getElementById('nav-body');
+      const searchInput = document.getElementById('search');
+      const sidebar = document.getElementById('sidebar');
+
+      // ---- Small helpers -------------------------------------------------------------------------------------
+
+      const escapeHtml = (value) =>
+        String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+      const markdown = (text) =>
+        text ? DOMPurify.sanitize(marked.parse(String(text), { async: false, gfm: true, breaks: false })) : '';
+
+      const firstLine = (text) => String(text ?? '').split('\n').find((line) => line.trim() !== '')?.replace(/[#*_`>]/g, '').trim() ?? '';
+
+      const noteText = (note) => (note && typeof note === 'object' ? note.value : note) ?? '';
+
+      const storage = {
+        get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+        set(key, value) { try { localStorage.setItem(key, value); } catch { /* private mode: keep the session choice only */ } },
+      };
+
+      // ---- Theme -----------------------------------------------------------------------------------------------
+
+      const themeButton = document.getElementById('theme-button');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+      const currentTheme = () => document.documentElement.dataset.theme;
+
+      function applyTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        const next = theme === 'dark' ? 'light' : 'dark';
+        themeButton.textContent = next === 'dark' ? 'Dark' : 'Light';
+        themeButton.setAttribute('aria-label', `Switch to ${next} theme`);
+        if (window.mermaid) {
+          state.diagramCache.clear();
+          if (state.model) route();
+        }
+      }
+      applyTheme(storage.get('dbml-docs-theme') ?? (prefersDark.matches ? 'dark' : 'light'));
+      themeButton.addEventListener('click', () => {
+        const theme = currentTheme() === 'dark' ? 'light' : 'dark';
+        storage.set('dbml-docs-theme', theme);
+        applyTheme(theme);
+      });
+
+      document.getElementById('menu-button').addEventListener('click', (event) => {
+        const open = sidebar.classList.toggle('open');
+        event.currentTarget.setAttribute('aria-expanded', String(open));
+      });
+
+      // ---- Loading and parsing ---------------------------------------------------------------------------------
+
+      function showError(title, details, hint) {
+        main.innerHTML = `<section class="error" role="alert"><h2>${escapeHtml(title)}</h2>
+          ${details ? `<pre>${escapeHtml(details)}</pre>` : ''}${hint ? `<p>${hint}</p>` : ''}</section>`;
+        navBody.innerHTML = '';
+      }
+
+      function load() {
+        const source = window.SCHEMA_DBML;
+        if (typeof source !== 'string') {
+          showError('The schema is not embedded', 'apps/docs/build.mjs writes schema.dbml into this page.', 'Run <code>make docs-build</code> and open <code>apps/docs/dist/database/</code>.');
+          return;
+        }
+
+        let database;
+        try {
+          database = new dbml.Parser().parse(source, 'dbmlv2');
+        } catch (error) {
+          const diagnostics = error?.diags ?? [{ message: String(error?.message ?? error) }];
+          showError(
+            'schema.dbml is not valid DBML',
+            diagnostics
+              .map(({ message, location: at }) =>
+                at?.start ? `line ${at.start.line}, column ${at.start.column}: ${message}` : message,
+              )
+              .join('\n'),
+          );
+          return;
+        }
+
+        state.model = buildModel(database);
+        renderHeader();
+        renderSidebar();
+        route();
+      }
+
+      // ---- Model -----------------------------------------------------------------------------------------------
+
+      const MANY = new Set(['*', '0..*', '1..*']);
+
+      function buildModel(database) {
+        const tables = new Map();
+        const enums = new Map();
+        const groups = [];
+        const refs = [];
+        const schemaNames = new Set();
+        const keyOf = (schema, name) => `${schema ?? 'public'}.${name}`;
+
+        for (const schema of database.schemas) {
+          for (const table of schema.tables) {
+            const key = keyOf(schema.name, table.name);
+            schemaNames.add(schema.name);
+            tables.set(key, {
+              key,
+              schema: schema.name,
+              name: table.name,
+              alias: table.alias,
+              note: noteText(table.note),
+              fields: table.fields.map((field) => ({
+                name: field.name,
+                type: field.type,
+                pk: Boolean(field.pk),
+                unique: Boolean(field.unique),
+                notNull: Boolean(field.not_null) || Boolean(field.pk),
+                increment: Boolean(field.increment),
+                dbdefault: field.dbdefault,
+                note: noteText(field.note),
+                checks: (field.checks ?? []).map((check) => check.expression),
+              })),
+              indexes: table.indexes.map((index) => ({
+                columns: index.columns.map((column) => ({ expression: column.type === 'expression', value: column.value })),
+                unique: Boolean(index.unique),
+                pk: Boolean(index.pk),
+                type: index.type,
+                name: index.name,
+                note: noteText(index.note),
+              })),
+              checks: (table.checks ?? []).map((check) => ({ name: check.name, expression: check.expression })),
+              group: null,
+              outgoing: [],
+              incoming: [],
+            });
+          }
+          for (const enumeration of schema.enums) {
+            const key = keyOf(schema.name, enumeration.name);
+            enums.set(key, {
+              key,
+              schema: schema.name,
+              name: enumeration.name,
+              note: noteText(enumeration.note),
+              values: enumeration.values.map((value) => ({ name: value.name, note: noteText(value.note) })),
+              usedBy: [],
+            });
+          }
+        }
+
+        for (const schema of database.schemas) {
+          for (const group of schema.tableGroups) {
+            const members = group.tables.map((table) => keyOf(table.schema?.name ?? table.schemaName, table.name)).filter((key) => tables.has(key));
+            groups.push({ name: group.name, note: noteText(group.note), tables: members });
+            for (const key of members) tables.get(key).group = group.name;
+          }
+          for (const ref of schema.refs) {
+            const [first, second] = ref.endpoints.map((endpoint) => ({
+              table: keyOf(endpoint.schemaName, endpoint.tableName),
+              fields: endpoint.fieldNames,
+              relation: endpoint.relation,
+            }));
+            // The side holding the foreign key is the many side; a 1-1 or n-n ref is read in declaration order.
+            const [from, to] = MANY.has(second.relation) && !MANY.has(first.relation) ? [second, first] : [first, second];
+            refs.push({ name: ref.name, from, to, onDelete: ref.onDelete, onUpdate: ref.onUpdate });
+          }
+        }
+
+        for (const ref of refs) {
+          tables.get(ref.from.table)?.outgoing.push(ref);
+          tables.get(ref.to.table)?.incoming.push(ref);
+        }
+
+        for (const table of tables.values()) {
+          for (const field of table.fields) {
+            const typeKey = keyOf(field.type.schemaName ?? table.schema, field.type.type_name);
+            const enumeration = enums.get(typeKey) ?? enums.get(keyOf(null, field.type.type_name));
+            field.enumKey = enumeration?.key ?? null;
+            enumeration?.usedBy.push({ table: table.key, field: field.name });
+            // An n-n ref is a relationship, not a foreign key, so it gets no FK badge.
+            field.references = table.outgoing.filter((ref) => ref.from.fields.includes(field.name) && !(MANY.has(ref.from.relation) && MANY.has(ref.to.relation)));
+          }
+          for (const index of table.indexes) {
+            const columns = index.columns.filter((column) => !column.expression).map((column) => column.value);
+            for (const field of table.fields) {
+              if (!columns.includes(field.name)) continue;
+              if (index.pk) field.pk = field.notNull = true;
+              if (index.unique && columns.length === 1) field.unique = true;
+            }
+          }
+        }
+
+        return {
+          name: database.name || 'schema',
+          databaseType: database.databaseType,
+          note: noteText(database.note),
+          tables,
+          enums,
+          groups,
+          refs,
+          multipleSchemas: schemaNames.size > 1,
+          sortedTables: [...tables.values()].sort((a, b) => displayName(a).localeCompare(displayName(b))),
+        };
+      }
+
+      const displayName = (item) => `${item.schema ?? 'public'}.${item.name}`;
+      const shortName = (key) => (key.startsWith('public.') ? key.slice('public.'.length) : key);
+      const tableHref = (key, field) => `#table/${encodeURIComponent(shortName(key))}${field ? `/${encodeURIComponent(field)}` : ''}`;
+      const enumHref = (key) => `#enum/${encodeURIComponent(shortName(key))}`;
+      const resolveKey = (name) => (name.includes('.') ? name : `public.${name}`);
+
+      function typeLabel(type) {
+        const qualified = type.schemaName && !type.type_name.startsWith(`${type.schemaName}.`);
+        const base = `${qualified ? `${type.schemaName}.` : ''}${type.type_name}`;
+        return type.args && !base.includes('(') ? `${base}(${type.args})` : base;
+      }
+
+      function defaultLabel(dbdefault) {
+        if (!dbdefault) return '';
+        if (dbdefault.type === 'string') return `'${dbdefault.value}'`;
+        return String(dbdefault.value);
+      }
+
+      function cardinality(ref, perspective) {
+        const many = (relation) => MANY.has(relation);
+        const optional = [ref.from.relation, ref.to.relation].some((relation) => String(relation).startsWith('0'));
+        let label;
+        if (many(ref.from.relation) && many(ref.to.relation)) label = 'n-n';
+        else if (many(ref.from.relation)) label = perspective === 'from' ? 'n-1' : '1-n';
+        else if (many(ref.to.relation)) label = perspective === 'from' ? '1-n' : 'n-1';
+        else label = '1-1';
+        return optional ? `${label}, optional` : label;
+      }
+
+      const actions = (ref) =>
+        [ref.onDelete && `on delete ${ref.onDelete}`, ref.onUpdate && `on update ${ref.onUpdate}`].filter(Boolean).join(', ');
+
+      // ---- Header and sidebar ----------------------------------------------------------------------------------
+
+      function renderHeader() {
+        const { model } = state;
+        document.getElementById('project-name').textContent = model.name;
+        document.title = `${model.name} — database schema`;
+        const meta = [
+          model.databaseType && escapeHtml(model.databaseType),
+          `${model.tables.size} table${model.tables.size === 1 ? '' : 's'}`,
+          model.enums.size ? `${model.enums.size} enum${model.enums.size === 1 ? '' : 's'}` : null,
+        ].filter(Boolean);
+        document.getElementById('project-meta').innerHTML = meta.map((item) => `<span>${item}</span>`).join('');
+      }
+
+      const tableLink = (table, label = displayName(table)) =>
+        `<li><a href="${tableHref(table.key)}" data-key="table:${escapeHtml(table.key)}">${escapeHtml(label)}</a></li>`;
+
+      function renderSidebar() {
+        const { model } = state;
+        const query = searchInput.value.trim().toLowerCase();
+        if (query) {
+          renderSearchResults(query);
+          return;
+        }
+
+        let html = `<ul><li><a href="#overview" data-key="overview">Overview</a></li></ul>`;
+        if (model.groups.length) {
+          for (const group of [...model.groups].sort((a, b) => a.name.localeCompare(b.name))) {
+            const members = group.tables.map((key) => model.tables.get(key)).sort((a, b) => displayName(a).localeCompare(displayName(b)));
+            html += `<details open><summary>${escapeHtml(group.name)} <span class="sub">(${members.length})</span></summary><ul>${members.map((table) => tableLink(table)).join('')}</ul></details>`;
+          }
+          const ungrouped = model.sortedTables.filter((table) => !table.group);
+          if (ungrouped.length) {
+            html += `<details open><summary>Ungrouped <span class="sub">(${ungrouped.length})</span></summary><ul>${ungrouped.map((table) => tableLink(table)).join('')}</ul></details>`;
+          }
+        } else {
+          const bySchema = new Map();
+          for (const table of model.sortedTables) {
+            if (!bySchema.has(table.schema)) bySchema.set(table.schema, []);
+            bySchema.get(table.schema).push(table);
+          }
+          for (const [schema, members] of bySchema) {
+            html += `<details open><summary>${escapeHtml(schema)} <span class="sub">(${members.length})</span></summary><ul>${members.map((table) => tableLink(table, table.name)).join('')}</ul></details>`;
+          }
+        }
+        if (model.enums.size) {
+          const sorted = [...model.enums.values()].sort((a, b) => displayName(a).localeCompare(displayName(b)));
+          html += `<h2>Enums</h2><ul>${sorted.map((item) => `<li><a href="${enumHref(item.key)}" data-key="enum:${escapeHtml(item.key)}">${escapeHtml(displayName(item))}</a></li>`).join('')}</ul>`;
+        }
+        navBody.innerHTML = html;
+        markCurrent();
+      }
+
+      function renderSearchResults(query) {
+        const { model } = state;
+        const matches = (text) => String(text ?? '').toLowerCase().includes(query);
+        const results = [];
+        for (const table of model.sortedTables) {
+          if (matches(displayName(table)) || matches(table.alias) || matches(table.note)) {
+            results.push({ href: tableHref(table.key), label: escapeHtml(displayName(table)) });
+          }
+          for (const field of table.fields) {
+            if (matches(field.name) || matches(field.note)) {
+              results.push({
+                href: tableHref(table.key, field.name),
+                label: `${escapeHtml(displayName(table))} <span class="sub">›</span> ${escapeHtml(field.name)}`,
+              });
+            }
+          }
+        }
+        for (const item of model.enums.values()) {
+          if (matches(displayName(item)) || matches(item.note) || item.values.some((value) => matches(value.name) || matches(value.note))) {
+            results.push({ href: enumHref(item.key), label: `${escapeHtml(displayName(item))} <span class="sub">(enum)</span>` });
+          }
+        }
+        navBody.innerHTML = results.length
+          ? `<h2>${results.length} result${results.length === 1 ? '' : 's'}</h2><ul>${results
+              .slice(0, 300)
+              .map((result) => `<li><a href="${result.href}" class="result">${result.label}</a></li>`)
+              .join('')}</ul>`
+          : `<p class="empty">Nothing matches “${escapeHtml(query)}”.</p>`;
+        activeResult = -1;
+      }
+
+      function markCurrent() {
+        const current = currentNavKey();
+        for (const link of navBody.querySelectorAll('a[data-key]')) {
+          if (link.dataset.key === current) {
+            link.setAttribute('aria-current', 'page');
+            link.scrollIntoView({ block: 'nearest' });
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        }
+      }
+
+      // ---- Search keyboard -------------------------------------------------------------------------------------
+
+      let activeResult = -1;
+      searchInput.addEventListener('input', () => renderSidebar());
+      searchInput.addEventListener('keydown', (event) => {
+        const results = [...navBody.querySelectorAll('a.result')];
+        if (event.key === 'Escape') {
+          searchInput.value = '';
+          renderSidebar();
+          return;
+        }
+        if (!results.length) return;
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          activeResult = (activeResult + (event.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length;
+          results.forEach((link, index) => link.classList.toggle('active-result', index === activeResult));
+          results[activeResult].scrollIntoView({ block: 'nearest' });
+        } else if (event.key === 'Enter') {
+          event.preventDefault();
+          location.hash = results[Math.max(activeResult, 0)].getAttribute('href');
+          sidebar.classList.remove('open');
+        }
+      });
+      document.addEventListener('keydown', (event) => {
+        const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+        if (event.key === '/' && !typing) {
+          event.preventDefault();
+          if (window.innerWidth <= 800) sidebar.classList.add('open');
+          searchInput.focus();
+          searchInput.select();
+        }
+      });
+      navBody.addEventListener('click', (event) => {
+        if (event.target.closest('a')) sidebar.classList.remove('open');
+      });
+
+      // ---- Routing ---------------------------------------------------------------------------------------------
+
+      function parseHash() {
+        const [kind, ...rest] = location.hash.replace(/^#/, '').split('/');
+        const parts = rest.map((part) => decodeURIComponent(part));
+        if (kind === 'table' && parts[0]) return { kind, key: resolveKey(parts[0]), field: parts[1] };
+        if (kind === 'enum' && parts[0]) return { kind, key: resolveKey(parts[0]) };
+        return { kind: 'overview' };
+      }
+
+      function currentNavKey() {
+        const view = parseHash();
+        return view.kind === 'overview' ? 'overview' : `${view.kind}:${view.key}`;
+      }
+
+      function route() {
+        if (!state.model) return;
+        const view = parseHash();
+        if (view.kind === 'table' && state.model.tables.has(view.key)) renderTable(state.model.tables.get(view.key), view.field);
+        else if (view.kind === 'enum' && state.model.enums.has(view.key)) renderEnum(state.model.enums.get(view.key));
+        else if (view.kind !== 'overview') renderNotFound(view);
+        else renderOverview();
+        markCurrent();
+      }
+      window.addEventListener('hashchange', () => {
+        route();
+        main.focus({ preventScroll: true });
+      });
+
+      function renderNotFound(view) {
+        main.innerHTML = `<section class="error" role="alert"><h2>Nothing called “${escapeHtml(shortName(view.key))}”</h2>
+          <p>The schema has no ${view.kind} by that name. <a href="#overview">Back to the overview</a>.</p></section>`;
+        main.scrollTop = 0;
+      }
+
+      // ---- Views -----------------------------------------------------------------------------------------------
+
+      function renderOverview() {
+        const { model } = state;
+        const large = model.tables.size > DIAGRAM_TABLE_LIMIT;
+        const diagrams = [];
+        const pendingDiagrams = new Map();
+        let diagramHtml;
+        if (!large || state.showAllDiagram) {
+          diagrams.push({ id: 'all', keys: [...model.tables.keys()] });
+          diagramHtml = `<div class="diagram" data-diagram="all" aria-label="Entity relationship diagram of every table"></div>`;
+          if (large) diagramHtml = `<div class="diagram-toolbar"><button type="button" data-action="by-group">Show one diagram per group</button></div>${diagramHtml}`;
+        } else {
+          const groups = model.groups.length
+            ? [...model.groups.map((group) => ({ name: group.name, keys: group.tables })), { name: 'Ungrouped', keys: model.sortedTables.filter((table) => !table.group).map((table) => table.key) }]
+            : [...new Set(model.sortedTables.map((table) => table.schema))].map((schema) => ({ name: schema, keys: model.sortedTables.filter((table) => table.schema === schema).map((table) => table.key) }));
+          diagramHtml = `<div class="diagram-toolbar"><span class="muted">${model.tables.size} tables: one diagram per ${model.groups.length ? 'group' : 'schema'}.</span>
+            <button type="button" data-action="show-all">Show all in one diagram</button></div>`;
+          groups.filter((group) => group.keys.length).forEach((group, index) => {
+            const id = `group-${index}`;
+            diagramHtml += `<h4>${escapeHtml(group.name)}</h4><div class="diagram" data-diagram="${id}" aria-label="Entity relationship diagram of ${escapeHtml(group.name)}">`;
+            // A group as large as the whole limit waits for a click, so opening the overview stays fast.
+            if (group.keys.length > DIAGRAM_TABLE_LIMIT) {
+              diagramHtml += `<button type="button" data-draw="${id}">Draw ${group.keys.length} tables</button>`;
+              pendingDiagrams.set(id, group.keys);
+            } else {
+              diagrams.push({ id, keys: group.keys });
+            }
+            diagramHtml += '</div>';
+          });
+        }
+
+        const cards = model.sortedTables
+          .map(
+            (table) => `<a class="card" href="${tableHref(table.key)}"><strong>${escapeHtml(displayName(table))}</strong>
+              <span>${table.fields.length} column${table.fields.length === 1 ? '' : 's'}${table.group ? ` · ${escapeHtml(table.group)}` : ''}</span>
+              ${table.note ? `<span>${escapeHtml(firstLine(table.note))}</span>` : ''}</a>`,
+          )
+          .join('');
+        const enumCards = [...model.enums.values()]
+          .map((item) => `<a class="card" href="${enumHref(item.key)}"><strong>${escapeHtml(displayName(item))}</strong><span>${item.values.length} values</span>${item.note ? `<span>${escapeHtml(firstLine(item.note))}</span>` : ''}</a>`)
+          .join('');
+
+        main.innerHTML = `<h2>Overview</h2>
+          <div class="subtitle">${model.tables.size} tables, ${model.refs.length} relationship${model.refs.length === 1 ? '' : 's'}${model.enums.size ? `, ${model.enums.size} enums` : ''}</div>
+          ${model.note ? `<div class="note">${markdown(model.note)}</div>` : ''}
+          <h3>Diagram</h3>${diagramHtml}
+          <h3>Tables</h3><div class="cards">${cards}</div>
+          ${enumCards ? `<h3>Enums</h3><div class="cards">${enumCards}</div>` : ''}`;
+        main.scrollTop = 0;
+
+        main.querySelector('[data-action="show-all"]')?.addEventListener('click', () => { state.showAllDiagram = true; renderOverview(); });
+        main.querySelector('[data-action="by-group"]')?.addEventListener('click', () => { state.showAllDiagram = false; renderOverview(); });
+        for (const diagram of diagrams) drawDiagram(main.querySelector(`[data-diagram="${diagram.id}"]`), diagram.keys);
+        for (const button of main.querySelectorAll('[data-draw]')) {
+          button.addEventListener('click', () => drawDiagram(button.parentElement, pendingDiagrams.get(button.dataset.draw)));
+        }
+      }
+
+      function badges(field) {
+        const list = [];
+        if (field.pk) list.push('<span class="badge b-pk" title="Primary key">PK</span>');
+        if (field.references.length) list.push('<span class="badge b-fk" title="Foreign key">FK</span>');
+        if (field.unique) list.push('<span class="badge b-uq" title="Unique">UNIQUE</span>');
+        list.push(field.notNull ? '<span class="badge b-nn" title="Not null">NOT NULL</span>' : '<span class="badge b-null" title="Nullable">NULL</span>');
+        if (field.increment) list.push('<span class="badge b-inc" title="Auto-increment">INCREMENT</span>');
+        return list.join('');
+      }
+
+      function renderTable(table, focusField) {
+        const { model } = state;
+        const rows = table.fields
+          .map((field) => {
+            const type = field.enumKey
+              ? `<a href="${enumHref(field.enumKey)}">${escapeHtml(typeLabel(field.type))}</a>`
+              : escapeHtml(typeLabel(field.type));
+            const references = field.references
+              .map((ref) => {
+                const target = model.tables.get(ref.to.table);
+                const label = `→ ${shortName(ref.to.table)}.${ref.to.fields.join(', ')}`;
+                return target ? `<div class="ref-link"><a href="${tableHref(ref.to.table, ref.to.fields[0])}">${escapeHtml(label)}</a></div>` : `<div>${escapeHtml(label)}</div>`;
+              })
+              .join('');
+            const checks = field.checks.map((check) => `<div class="muted mono">check ${escapeHtml(check)}</div>`).join('');
+            return `<tr id="col-${escapeHtml(field.name)}"${field.name === focusField ? ' class="highlight"' : ''}>
+              <td class="ident">${escapeHtml(field.name)}</td><td class="type">${type}</td>
+              <td>${badges(field)}${references}</td>
+              <td class="default">${escapeHtml(defaultLabel(field.dbdefault))}</td>
+              <td class="note-cell">${markdown(field.note)}${checks}</td></tr>`;
+          })
+          .join('');
+
+        const indexes = table.indexes
+          .map(
+            (index) => `<tr><td class="expr">${index.columns.map((column) => (column.expression ? `\`${escapeHtml(column.value)}\`` : escapeHtml(column.value))).join(', ')}</td>
+              <td>${index.pk ? '<span class="badge b-pk">PK</span>' : index.unique ? '<span class="badge b-uq">UNIQUE</span>' : '<span class="muted">no</span>'}</td>
+              <td class="mono">${escapeHtml(index.type ?? '')}</td><td class="ident">${escapeHtml(index.name ?? '')}</td><td>${markdown(index.note)}</td></tr>`,
+          )
+          .join('');
+
+        const checks = table.checks
+          .map((check) => `<tr><td class="ident">${escapeHtml(check.name ?? '')}</td><td class="expr">${escapeHtml(check.expression)}</td></tr>`)
+          .join('');
+
+        const relation = (ref, perspective) => {
+          const other = perspective === 'from' ? ref.to : ref.from;
+          const mine = perspective === 'from' ? ref.from : ref.to;
+          const extra = [cardinality(ref, perspective), actions(ref), ref.name].filter(Boolean).join(' · ');
+          return `<li><code>${escapeHtml(mine.fields.join(', '))}</code> ${perspective === 'from' ? '→' : '←'}
+            <a href="${tableHref(other.table, other.fields[0])}">${escapeHtml(`${shortName(other.table)}.${other.fields.join(', ')}`)}</a>
+            <span class="muted">(${escapeHtml(extra)})</span></li>`;
+        };
+
+        const related = new Set([table.key, ...table.outgoing.map((ref) => ref.to.table), ...table.incoming.map((ref) => ref.from.table)]);
+
+        main.innerHTML = `<h2>${escapeHtml(displayName(table))}</h2>
+          <div class="subtitle">${table.alias ? `<span>alias <code>${escapeHtml(table.alias)}</code></span>` : ''}
+            ${table.group ? `<span class="badge b-group">${escapeHtml(table.group)}</span>` : ''}
+            <span>${table.fields.length} columns</span></div>
+          ${table.note ? `<div class="note">${markdown(table.note)}</div>` : ''}
+          <h3>Columns</h3>
+          <div class="scroll"><table class="grid columns"><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Constraints</th><th scope="col">Default</th><th scope="col">Note</th></tr></thead><tbody>${rows}</tbody></table></div>
+          ${indexes ? `<h3>Indexes</h3><div class="scroll"><table class="grid"><thead><tr><th scope="col">Columns</th><th scope="col">Unique</th><th scope="col">Type</th><th scope="col">Name</th><th scope="col">Note</th></tr></thead><tbody>${indexes}</tbody></table></div>` : ''}
+          ${checks ? `<h3>Checks</h3><div class="scroll"><table class="grid"><thead><tr><th scope="col">Name</th><th scope="col">Expression</th></tr></thead><tbody>${checks}</tbody></table></div>` : ''}
+          <h3>Relationships</h3>
+          <h4>References</h4>${table.outgoing.length ? `<div class="card-list"><ul class="rels">${table.outgoing.map((ref) => relation(ref, 'from')).join('')}</ul></div>` : '<p class="muted">None.</p>'}
+          <h4>Referenced by</h4>${table.incoming.length ? `<div class="card-list"><ul class="rels">${table.incoming.map((ref) => relation(ref, 'to')).join('')}</ul></div>` : '<p class="muted">None.</p>'}
+          <h3>Diagram</h3><div class="diagram" data-diagram="focus" aria-label="Diagram of ${escapeHtml(displayName(table))} and its related tables"></div>`;
+
+        if (focusField) main.querySelector('tr.highlight')?.scrollIntoView({ block: 'center' });
+        else main.scrollTop = 0;
+        drawDiagram(main.querySelector('[data-diagram="focus"]'), [...related]);
+      }
+
+      function renderEnum(item) {
+        const { model } = state;
+        const values = item.values
+          .map((value) => `<tr><td class="ident">${escapeHtml(value.name)}</td><td>${markdown(value.note)}</td></tr>`)
+          .join('');
+        const usedBy = item.usedBy
+          .map(({ table, field }) => `<li><a href="${tableHref(table, field)}">${escapeHtml(`${displayName(model.tables.get(table))}.${field}`)}</a></li>`)
+          .join('');
+        main.innerHTML = `<h2>${escapeHtml(displayName(item))}</h2><div class="subtitle"><span>enum</span><span>${item.values.length} values</span></div>
+          ${item.note ? `<div class="note">${markdown(item.note)}</div>` : ''}
+          <h3>Values</h3><div class="scroll"><table class="grid"><thead><tr><th scope="col">Value</th><th scope="col">Note</th></tr></thead><tbody>${values}</tbody></table></div>
+          <h3>Used by</h3>${usedBy ? `<div class="card-list"><ul class="rels">${usedBy}</ul></div>` : '<p class="muted">No column uses this enum.</p>'}`;
+        main.scrollTop = 0;
+      }
+
+      // ---- Diagrams (Mermaid, loaded on first use) -------------------------------------------------------------
+
+      let mermaidLoading = null;
+      function loadMermaid() {
+        mermaidLoading ??= new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = './vendor/mermaid.min.js';
+          script.onload = () => resolve(window.mermaid);
+          script.onerror = () => reject(new Error('Could not load vendor/mermaid.min.js'));
+          document.head.append(script);
+        });
+        return mermaidLoading;
+      }
+
+      // Mermaid entity names allow letters, digits, - and _ only: `auth.users` becomes `auth__users`, labelled with the real name.
+      const entityId = (key) => key.replace(/[^A-Za-z0-9_-]/g, (c) => (c === '.' ? '__' : `_${c.charCodeAt(0).toString(16)}_`));
+      const attributeToken = (text) => String(text).replace(/[^A-Za-z0-9_()\[\]-]/g, '_').replace(/^([^A-Za-z_])/, '_$1');
+      const MERMAID_END = { '1': ['||', '||'], '0..1': ['|o', 'o|'], '*': ['}o', 'o{'], '0..*': ['}o', 'o{'], '1..*': ['}|', '|{'] };
+
+      function mermaidSource(keys) {
+        const { model } = state;
+        const set = new Set(keys);
+        const lines = ['erDiagram'];
+        for (const key of keys) {
+          const table = model.tables.get(key);
+          lines.push(`  ${entityId(key)}["${displayName(table).replace(/"/g, "'")}"] {`);
+          for (const field of table.fields) {
+            const markers = [field.pk && 'PK', field.references.length && 'FK', field.unique && !field.pk && 'UK'].filter(Boolean).join(', ');
+            lines.push(`    ${attributeToken(typeLabel(field.type))} ${attributeToken(field.name)}${markers ? ` ${markers}` : ''}`);
+          }
+          lines.push('  }');
+        }
+        for (const ref of model.refs) {
+          if (!set.has(ref.from.table) || !set.has(ref.to.table)) continue;
+          const left = (MERMAID_END[ref.to.relation] ?? MERMAID_END['1'])[0];
+          const right = (MERMAID_END[ref.from.relation] ?? MERMAID_END['*'])[1];
+          lines.push(`  ${entityId(ref.to.table)} ${left}--${right} ${entityId(ref.from.table)} : "${ref.from.fields.join(', ').replace(/"/g, "'")}"`);
+        }
+        return lines.join('\n');
+      }
+
+      let diagramCounter = 0;
+      async function drawDiagram(container, keys) {
+        if (!container) return;
+        const source = mermaidSource(keys);
+        const cacheKey = `${currentTheme()}\n${source}`;
+        container.innerHTML = '<p class="muted">Drawing the diagram…</p>';
+        try {
+          let svg = state.diagramCache.get(cacheKey);
+          if (!svg) {
+            const mermaid = await loadMermaid();
+            mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: currentTheme() === 'dark' ? 'dark' : 'neutral', maxTextSize: 5_000_000, maxEdges: 5000 });
+            ({ svg } = await mermaid.render(`er-${++diagramCounter}`, source));
+            state.diagramCache.set(cacheKey, svg);
+          }
+          if (!container.isConnected) return;
+          container.innerHTML = svg;
+          linkEntities(container, keys);
+        } catch (error) {
+          container.innerHTML = `<p class="error">Could not draw the diagram: ${escapeHtml(error.message ?? error)}</p>`;
+        }
+      }
+
+      function linkEntities(container, keys) {
+        const byId = new Map(keys.map((key) => [entityId(key), key]));
+        for (const node of container.querySelectorAll('g[id]')) {
+          const match = /entity-(.+)-\d+$/.exec(node.id);
+          const key = match && byId.get(match[1]);
+          if (!key) continue;
+          node.dataset.table = key;
+          node.setAttribute('role', 'link');
+          node.setAttribute('tabindex', '0');
+          node.setAttribute('aria-label', `Open ${shortName(key)}`);
+          const open = () => { location.hash = tableHref(key); };
+          node.addEventListener('click', open);
+          node.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); }
+          });
+        }
+      }
+
+      load();
+    </script>
+  </body>
+</html>
