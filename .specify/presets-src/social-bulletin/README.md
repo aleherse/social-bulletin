@@ -16,7 +16,7 @@ It changes as little as it can, so upstream improvements keep arriving:
 | `speckit.tasks`     | append            | test tasks mandatory and first; overrides upstream's optional tests   |
 | `speckit.implement` | append            | tests seen failing first; comment discipline                          |
 | `speckit.analyze`   | append            | test-coverage pass, severity escalations, coverage-by-layer table     |
-| `speckit.converge`  | append            | untested layers as findings; test tasks first, with tool and path     |
+| `speckit.converge`  | append            | untested layers as findings; tests first; then promotion tasks        |
 
 No template is copied whole: `/speckit-tasks` only borrows its template's layout and writes every line itself,
 so the `speckit.tasks` addendum is enough to make tests mandatory.
