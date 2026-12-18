@@ -32,4 +32,5 @@ The ones agents need most:
 | `make infra-test` | Infrastructure tests: CDK template assertions and the realtime authorizer (node:test) |
 | `make realtime-test` | Tests of the local AppSync Events stand-in (node:test) |
 | `make asyncapi`   | Regenerate `apps/docs/sources/event/asyncapi.json`; `make asyncapi-check` fails when it is stale |
+| `make req-lint`   | Check the wording of `docs/specs/reqs` against EARS and BCP 14 (proof of concept) |
 | `make schema`     | Regenerate `apps/docs/sources/database/schema.dbml` from the migrated dev database (after `make db`); `make schema-check` fails when it has drifted |

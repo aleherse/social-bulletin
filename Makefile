@@ -180,6 +180,12 @@ schema-check: ## Check apps/docs/sources/database/schema.dbml matches the migrat
 asyncapi-check: ## Check apps/docs/sources/event/asyncapi.json matches the notifications (whole project only: it judges the generated document)
 	@$(ASYNCAPI_DUMP) | diff -u apps/docs/sources/event/asyncapi.json - || { echo "apps/docs/sources/event/asyncapi.json is stale: run 'make asyncapi' and commit it"; exit 1; }
 
+## --- Requirements (docs/specs) ----------------------------------------------
+
+.PHONY: req-lint
+req-lint: ## Check the wording of docs/specs/reqs against EARS and BCP 14 with scripts/req-lint
+	$(RUN_PHP) php scripts/req-lint/req-lint.php docs/specs/reqs
+
 .PHONY: shell
 shell: ## Open an interactive shell in the PHP container (or another via `make shell service=node`)
 	$(COMPOSE) exec $(or $(service),php) bash

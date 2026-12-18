@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The tests of scripts/req-lint; run with apps/api's PHPUnit (see docs/specs/README.md), no Composer project of their own. -->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="../../apps/api/vendor/phpunit/phpunit/phpunit.xsd"
+         colors="true"
+         failOnDeprecation="true"
+         failOnNotice="true"
+         failOnWarning="true"
+         bootstrap="tests/bootstrap.php"
+         cacheDirectory="../../var/phpunit-req-lint"
+>
+    <testsuites>
+        <testsuite name="req-lint">
+            <directory>tests</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>
