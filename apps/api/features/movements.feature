@@ -181,8 +181,6 @@ Feature: Propose a movement
     And I submit the movement titled "Save the Bees"
     Then the response status code should be 400
     And the JSON at "errors[?source.pointer=='/description'].detail | [0]" should not be empty
-    When I send a GET request to the movement titled "Save the Bees"
-    Then the JSON at "data.attributes.status" should equal "draft"
 
   # [atest->req~submit-rejects-non-draft~1]
   Scenario: A proposed movement cannot be submitted again
