@@ -30,10 +30,12 @@ The system's requirements SHALL live in `docs/specs/` in OFT Markdown, traced wi
 - Changing a requirement's meaning SHALL bump its revision, so every tag on the old revision is reported until checked.
 - OFT SHALL run from the `docker/oft` image, pinned at 4.12 or later (earlier releases skip `.tsx`);
   `scripts/req-lint` SHALL check the EARS and BCP 14 wording with PHP's standard library only.
-- When `/speckit-converge` finds nothing left to build, the preset's converge addendum SHALL promote the feature's
-  functional requirements into `docs/specs/` and tag the code and tests that cover them.
-  Each FR in the spec SHALL then end with `→ req~name~N` (one or more),
-  or `→ not promoted: <reason>`, and the spec's status becomes Implemented.
+- When `/speckit-converge` finds nothing else left to build, the preset's converge addendum SHALL append promotion tasks,
+  which `/speckit-implement` carries out: write the feature's functional requirements into `docs/specs/`,
+  tag the code and tests that cover them, end each FR in the spec with `→ req~name~N` (one or more)
+  or `→ not promoted: <reason>`, and set the spec's status to Implemented.
+  Converge itself only appends tasks, as upstream requires.
+  The last task runs `req-lint --spec` on the spec, which also requires every requirement it names to exist.
 - `make req-lint` and `make req-trace` SHALL be part of `make ci` ([ADR-0015](ADR-0015-adopt-make-ci-merge-gate.md)).
   `req-lint` SHALL fail when an Implemented spec has an FR with neither mapping,
   and SHALL run in the pre-commit hook when files under `docs/specs/` or `specs/` are staged.
