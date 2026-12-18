@@ -173,6 +173,25 @@ final class RequirementLinterTest extends TestCase
     }
 
     #[Test]
+    public function itListsTheRequirementIdsADocumentDefines(): void
+    {
+        $markdown = <<<'MD'
+            ### Defined
+            `req~defined~2`
+            The API MUST store every movement in UTC.
+
+            ### Feature
+            `feat~not-a-requirement~1`
+
+            <!-- oft:off -->
+            `req~switched-off~1`
+            <!-- oft:on -->
+            MD;
+
+        self::assertSame(['req~defined~2'], $this->linter()->requirementIds($markdown));
+    }
+
+    #[Test]
     public function itReadsTheFirstColumnOfEveryGlossaryTable(): void
     {
         self::assertSame(['API', 'web app', 'MovementChanged notification'], RequirementLinter::glossaryTerms(self::GLOSSARY));

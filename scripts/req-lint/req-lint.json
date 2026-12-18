@@ -1,5 +1,7 @@
 {
     "glossary": "docs/specs/glossary.md",
+    "requirements": "docs/specs/reqs",
+    "specs": "specs",
     "vague": [
         "fast", "quickly", "slow", "efficient", "efficiently", "appropriate", "appropriately",
         "adequate", "reasonable", "sufficient", "user-friendly", "easy", "easily", "intuitive",
