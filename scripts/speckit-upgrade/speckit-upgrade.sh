@@ -13,11 +13,7 @@
 #   3. upgrade the claude integration with --force: it rewrites the managed skills, scripts and templates
 #      from upstream, then reapplies the preset (doing it after step 2 records the composed skills,
 #      so `specify integration status` stays OK);
-#   4. update the extensions;
-#   5. make every `git` extension hook mandatory again, and drop hooks for commands this project lacks
-#      (e.g. taskstoissues): step 4 rebuilds .specify/extensions.yml from the extension manifests,
-#      where they are optional and cover every upstream command, and Spec Kit has no project-level override;
-#   6. check `specify integration status` is OK and flag an upstream change to the plan template the preset patches.
+#   4. check `specify integration status` is OK and flag an upstream change to the plan template the preset patches.
 set -euo pipefail
 
 preset=.specify/presets-src/social-bulletin
@@ -26,7 +22,6 @@ HOST_UID=${HOST_UID:-$(id -u)} HOST_GID=${HOST_GID:-$(id -g)}
 export HOST_UID HOST_GID
 
 speckit() { docker compose --profile tools run --rm --no-deps -T speckit "$@"; }
-python_in_speckit() { docker compose --profile tools run --rm --no-deps -T --entrypoint python3 speckit "$@"; }
 
 [ -f "$preset/preset.yml" ] || { echo "Run this from the repository root." >&2; exit 1; }
 # Edits to the preset source are expected; anything else Spec Kit writes must be committed,
@@ -38,51 +33,19 @@ version=${1:-$(git ls-remote --tags --refs https://github.com/github/spec-kit.gi
     | sed 's|.*refs/tags/||' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)}
 [ -n "$version" ] || { echo "Could not find the latest Spec Kit release." >&2; exit 1; }
 
-echo "==> 1/6 Pinning Spec Kit $version and building the image"
+echo "==> 1/4 Pinning Spec Kit $version and building the image"
 sed -i "s/^ARG SPECKIT_VERSION=.*/ARG SPECKIT_VERSION=$version/" "$dockerfile"
 docker compose --profile tools build speckit
 speckit --version
 
-echo "==> 2/6 Reinstalling the social-bulletin preset from $preset"
+echo "==> 2/4 Reinstalling the social-bulletin preset from $preset"
 speckit preset remove social-bulletin >/dev/null 2>&1 || true
 speckit preset add --dev "$preset"
 
-echo "==> 3/6 Upgrading the claude integration"
+echo "==> 3/4 Upgrading the claude integration"
 speckit integration upgrade claude --force
 
-echo "==> 4/6 Updating the extensions"
-speckit extension update < <(yes)
-
-echo "==> 5/6 Making the git extension hooks mandatory and dropping hooks of absent commands"
-python_in_speckit - <<'EOF'
-import pathlib, re
-
-path = pathlib.Path('.specify/extensions.yml')
-kept = []
-event_kept = True
-extension = None
-mandatory = dropped = 0
-for line in path.read_text().split('\n'):
-    event = re.match(r'^  (before|after)_([a-z]+):$', line)
-    if event:
-        event_kept = pathlib.Path(f'.claude/skills/speckit-{event.group(2)}').is_dir()
-        dropped += not event_kept
-    elif not line or re.match(r'^\S', line):
-        event_kept = True
-    if not event_kept:
-        continue
-    entry = re.match(r'^  - extension: (\S+)', line)
-    if entry:
-        extension = entry.group(1)
-    elif extension == 'git' and line == '    optional: true':
-        line = '    optional: false'
-        mandatory += 1
-    kept.append(line)
-path.write_text('\n'.join(kept))
-print(f'{mandatory} git hook(s) made mandatory, {dropped} hook event(s) of absent commands dropped')
-EOF
-
-echo "==> 6/6 Checking the result"
+echo "==> 4/4 Checking the result"
 status=$(speckit integration status 2>&1 | sed 's/\x1b\[[0-9;]*m//g')
 echo "$status" | sed -n '1,10p'
 grep -q '^Integration status: OK' <<<"$status" \
