@@ -1,2 +1,4 @@
 docker/certs/
 apps/api/config/jwt/
+# The built places (ADR-0024): rebuilding them from OpenStreetMap takes minutes, and the build skips when this file exists.
+docker/map/places/places.geojsonl

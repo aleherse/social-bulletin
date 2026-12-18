@@ -47,8 +47,8 @@ playwright-report/
 # ...except the speckit-* skills, which are real versioned files, not symlinks
 !/.claude/skills/speckit-*/
 
-# Generated map data (ADR-0024)
-docker/map/places/
+# Generated map data (ADR-0024). Its contents, not the folder, so .worktreeinclude can pick places.geojsonl alone.
+docker/map/places/*
 
 # Spec Kit's installed copy of .specify/presets-src, made by `make speckit` (part of `make init`)
 .specify/presets/

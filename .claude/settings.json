@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Bash(git worktree add *)",
+      "Bash(git worktree remove *)"
+    ]
+  },
+  "hooks": {
+    "WorktreeCreate": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/claude-worktree/claude-worktree.sh create",
+            "timeout": 1800,
+            "statusMessage": "Creating the worktree with Worktrunk (runs make init)"
+          }
+        ]
+      }
+    ],
+    "WorktreeRemove": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/claude-worktree/claude-worktree.sh remove",
+            "timeout": 600,
+            "statusMessage": "Removing the worktree with Worktrunk (runs make teardown)"
+          }
+        ]
+      }
+    ]
+  }
+}

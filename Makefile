@@ -400,10 +400,14 @@ ci-down: ## Remove the gate's containers, network and database volume, keeping i
 clean: ## Safely remove recreated local artefacts and dependencies
 	rm -rf apps/api/vendor packages/core/vendor apps/web/node_modules apps/web/dist infrastructure/app/node_modules infrastructure/platform/node_modules node_modules apps/api/var apps/api/.install.lock apps/web/.install.lock .deptrac.cache
 
+.PHONY: teardown
+teardown: ## Delete this checkout's containers, volumes and locally built images, the gate's and the tools' included; Worktrunk runs it before removing a worktree
+	$(COMPOSE) --profile tools down --volumes --remove-orphans --rmi local
+	$(GATE_ENV) $(COMPOSE) --profile tools down --volumes --remove-orphans --rmi local
+
 .PHONY: destroy
 destroy: ## Delete all containers, volumes and artefacts, including the gate's
-	$(COMPOSE) down --volumes --remove-orphans --rmi local
-	$(GATE_ENV) $(COMPOSE) down --volumes --remove-orphans --rmi local
+	+@$(MAKE) teardown
 	$(MAKE) clean
 
 .PHONY: setup-claude

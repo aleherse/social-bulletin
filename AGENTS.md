@@ -52,6 +52,17 @@ Read this before making changes; the README covers human onboarding.
   The skill's rules apply even where a harness default says otherwise.
 - Use the same skill when rewording or splitting existing unpushed commits.
 
+## Worktrees
+
+- Work in a separate worktree only through Worktrunk (ADR-0017):
+  `wt switch --create <branch>` to create one, `wt remove` to remove it.
+  It gives each worktree its own `.env`, ports and Compose project, copies `.worktreeinclude`, and runs `make init`;
+  a plain `git worktree add` gets none of that, and project settings deny it.
+- Claude Code's own worktrees (`EnterWorktree`, subagent `isolation: "worktree"`) already go through Worktrunk:
+  the `WorktreeCreate` and `WorktreeRemove` hooks in `.claude/settings.json` call `scripts/claude-worktree`.
+  Creating one runs `make init`, which starts a full stack (the built map data is copied in, not rebuilt),
+  so isolate a subagent only when it needs one.
+
 ## Engineering docs
 
 | File                                                    | Purpose                      | Read When                                  |
