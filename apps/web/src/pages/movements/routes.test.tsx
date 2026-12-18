@@ -64,6 +64,7 @@ describe('movements routes', () => {
     expect(await screen.findByText('You have not proposed any movements yet.')).toBeInTheDocument();
   });
 
+  // [utest->req~guest-sent-to-sign-in~1]
   it('sends a guest to sign in instead of rendering the list', async () => {
     vi.mocked(fetchCurrentUser).mockResolvedValue(null);
 
@@ -126,6 +127,7 @@ describe('movements routes', () => {
     });
   });
 
+  // [utest->req~edit-form-only-for-drafts~1]
   it('refuses to edit a movement that already left draft', async () => {
     vi.mocked(fetchMovement).mockResolvedValue({ ...draft, status: 'proposed' });
 

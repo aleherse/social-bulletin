@@ -8,6 +8,7 @@ use PhpSpec\ObjectBehavior;
 use SocialBulletin\Core\Application\Movement\Model\Movement;
 use SocialBulletin\Core\Application\Movement\Provider\MovementProvider;
 use SocialBulletin\Core\Application\Movement\Query\ShowMovementQuery;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use SocialBulletin\Core\Domain\Movement\MovementNotFound;
 
 final class ShowMovementHandlerSpec extends ObjectBehavior
@@ -31,6 +32,7 @@ final class ShowMovementHandlerSpec extends ObjectBehavior
         $this->__invoke(new ShowMovementQuery(self::ID, $authorId))->shouldReturn($movement);
     }
 
+    #[Trace('[utest->req~show-hides-other-users-movement~1]')]
     public function it_hides_a_movement_the_provider_does_not_return(
         MovementProvider $movements,
     ): void {

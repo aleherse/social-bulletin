@@ -187,7 +187,7 @@ asyncapi-check: ## Check apps/docs/sources/event/asyncapi.json matches the notif
 # the generated openapi.json and asyncapi.json.
 OFT := $(COMPOSE) --profile tools run --rm --no-deps -T oft
 OFT_INPUTS := docs/specs \
-	apps/api/src packages/core/src apps/api/config/asyncapi.yaml \
+	apps/api/src packages/core/src apps/api/config/asyncapi.yaml apps/api/config/packages/security.yaml \
 	packages/core/spec apps/api/tests apps/api/features \
 	apps/web/src apps/web/e2e
 

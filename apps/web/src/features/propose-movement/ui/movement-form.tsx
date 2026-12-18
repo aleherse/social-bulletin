@@ -35,6 +35,7 @@ export function MovementForm({
   const editedSincePin = useRef(false);
 
   const errors: Record<string, string> = { ...fieldErrors, ...localErrors };
+  // [impl->req~form-hides-location-for-international~1]
   const international = area === 'international';
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -43,6 +44,7 @@ export function MovementForm({
     const missing: Record<string, string> = {};
     const required = t('movements.form.required');
 
+    // [impl->req~form-requires-fields~1]
     if (title.trim() === '') missing.title = required;
     if (category === '') missing.category = required;
     if (area === '') missing.area = required;

@@ -27,6 +27,7 @@ final class MovementSpec extends ObjectBehavior
         $this->beConstructedAsADraft();
     }
 
+    #[Trace('[utest->req~create-stores-draft~1]')]
     public function it_creates_a_draft_with_all_fields(): void
     {
         $this->id->shouldBeLike(MovementId::from(self::ID));
@@ -117,6 +118,7 @@ final class MovementSpec extends ObjectBehavior
             ->shouldBeLike([new MovementHasBeenCreated(MovementId::from(self::ID), UserId::from(self::AUTHOR_ID))]);
     }
 
+    #[Trace('[utest->req~draft-allows-empty-description~1]')]
     public function it_allows_an_empty_description_while_draft(): void
     {
         $this->beConstructedAsADraft(description: '');
@@ -127,6 +129,7 @@ final class MovementSpec extends ObjectBehavior
             ->shouldBe(MovementStatus::Draft);
     }
 
+    #[Trace('[utest->req~save-rejects-missing-fields~1]')]
     public function it_rejects_a_blank_title(): void
     {
         $this->beConstructedAsADraft(title: '   ', description: '');
@@ -134,6 +137,7 @@ final class MovementSpec extends ObjectBehavior
         $this->shouldThrow(InvalidMovement::class)->duringInstantiation();
     }
 
+    #[Trace('[utest->req~title-limited-to-200-characters~1]')]
     public function it_rejects_a_title_longer_than_200_characters(): void
     {
         $this->beConstructedAsADraft(title: str_repeat('a', 201), description: '');
@@ -141,6 +145,7 @@ final class MovementSpec extends ObjectBehavior
         $this->shouldThrow(InvalidMovement::class)->duringInstantiation();
     }
 
+    #[Trace('[utest->req~description-limited-to-20000-characters~1]')]
     public function it_rejects_a_description_longer_than_20000_characters(): void
     {
         $this->beConstructedAsADraft(description: str_repeat('a', 20001));
@@ -148,6 +153,15 @@ final class MovementSpec extends ObjectBehavior
         $this->shouldThrow(InvalidMovement::class)->duringInstantiation();
     }
 
+    #[Trace('[utest->req~save-rejects-unknown-area~1]')]
+    public function it_rejects_an_area_outside_the_seven_levels(): void
+    {
+        $this->beConstructedAsADraft(description: '', area: 'continental');
+
+        $this->shouldThrow(InvalidMovement::class)->duringInstantiation();
+    }
+
+    #[Trace('[utest->req~local-area-requires-location~1]')]
     public function it_requires_a_location_for_non_international_areas(): void
     {
         $this->beConstructedAsADraft(description: '', location: null);
@@ -155,6 +169,7 @@ final class MovementSpec extends ObjectBehavior
         $this->shouldThrow(InvalidMovement::class)->duringInstantiation();
     }
 
+    #[Trace('[utest->req~international-rejects-location~1]')]
     public function it_rejects_a_location_for_international_movements(): void
     {
         $this->beConstructedAsADraft(title: 'Global Climate Strike', description: '', area: 'international');
@@ -191,6 +206,7 @@ final class MovementSpec extends ObjectBehavior
             ->shouldBe(MovementStatus::Proposed);
     }
 
+    #[Trace('[utest->req~edit-updates-draft~1]')]
     public function it_edits_every_field_while_draft(): void
     {
         $this->edit('Save All the Bees', 'New description.', 'animal_rights', 'region', 'Yorkshire');
@@ -209,6 +225,7 @@ final class MovementSpec extends ObjectBehavior
             ->shouldBe(MovementStatus::Draft);
     }
 
+    #[Trace('[utest->req~edit-to-international-clears-location~1]')]
     public function it_clears_the_location_when_edited_to_international(): void
     {
         $this->edit('Global Climate Strike', '', 'cooperative', 'international', null);
@@ -217,12 +234,14 @@ final class MovementSpec extends ObjectBehavior
             ->shouldBe(null);
     }
 
+    #[Trace('[utest->req~save-rejects-missing-fields~1]')]
     public function it_applies_creation_rules_when_editing(): void
     {
         $this->shouldThrow(InvalidMovement::class)
             ->during('edit', ['   ', '', 'cooperative', 'municipality', 'Málaga']);
     }
 
+    #[Trace('[utest->req~edit-rejects-non-draft~1]')]
     public function it_refuses_to_edit_a_movement_that_is_not_a_draft(): void
     {
         $this->submit();

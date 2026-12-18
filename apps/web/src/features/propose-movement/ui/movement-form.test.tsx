@@ -93,6 +93,7 @@ beforeEach(() => {
 });
 
 describe('MovementForm', () => {
+  // [utest->req~form-requires-fields~1]
   it('requires title, category, area, and location before submitting', async () => {
     const { onSubmit } = renderForm();
 
@@ -120,6 +121,7 @@ describe('MovementForm', () => {
     });
   });
 
+  // [utest->req~form-hides-location-for-international~1]
   it('hides the location for international movements and submits it as null', async () => {
     const { onSubmit } = renderForm();
 

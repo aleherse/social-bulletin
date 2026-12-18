@@ -7,6 +7,7 @@ namespace spec\SocialBulletin\Core\Application\Movement\Command;
 use PhpSpec\ObjectBehavior;
 use Prophecy\Argument;
 use SocialBulletin\Core\Application\Movement\Command\UpdateMovementCommand;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use SocialBulletin\Core\Domain\Movement\InvalidMovement;
 use SocialBulletin\Core\Domain\Movement\Movement;
 use SocialBulletin\Core\Domain\Movement\MovementId;
@@ -27,6 +28,7 @@ final class UpdateMovementHandlerSpec extends ObjectBehavior
         $this->beConstructedWith($movements);
     }
 
+    #[Trace('[utest->req~edit-updates-draft~1]')]
     public function it_saves_the_edited_draft(
         MovementRepository $movements,
     ): void {
@@ -93,6 +95,7 @@ final class UpdateMovementHandlerSpec extends ObjectBehavior
             ->during('__invoke', [$this->editCommand(title: '   ')]);
     }
 
+    #[Trace('[utest->req~edit-hides-other-users-movement~1]')]
     public function it_saves_nothing_when_the_repository_hides_the_movement(
         MovementRepository $movements,
     ): void {

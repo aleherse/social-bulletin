@@ -25,6 +25,7 @@ export function EditMovement() {
 
   if (movement.isPending) {
     body = <p className="text-sm text-muted-foreground">{t('movements.loading')}</p>;
+    // [impl->req~edit-form-only-for-drafts~1]
   } else if (movement.isError || movement.data.status !== 'draft') {
     body = (
       <p role="alert" className="text-sm text-destructive">

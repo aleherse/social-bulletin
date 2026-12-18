@@ -35,6 +35,8 @@ final class MovementRepositoryTest extends IntegrationTestCase
         $this->authorId = $this->signIn('author@example.com');
     }
 
+    #[Trace('[itest->req~create-stores-draft~1]')]
+    #[Trace('[itest->req~movement-records-author-and-times~1]')]
     public function testItStoresADraft(): void
     {
         $draft = $this->draft();
@@ -46,6 +48,8 @@ final class MovementRepositoryTest extends IntegrationTestCase
         self::assertSame(MovementStatus::Draft, $stored->status());
     }
 
+    #[Trace('[itest->req~edit-updates-draft~1]')]
+    #[Trace('[itest->req~movement-records-author-and-times~1]')]
     public function testSavingAgainUpdatesTheRowAndMovesUpdatedAtPastCreatedAt(): void
     {
         $draft = $this->draft();
@@ -60,6 +64,7 @@ final class MovementRepositoryTest extends IntegrationTestCase
         self::assertGreaterThan($updated->createdAt(), $updated->updatedAt());
     }
 
+    #[Trace('[itest->req~save-rejects-unknown-category~1]')]
     public function testItRejectsACategoryOutsideTheManagedList(): void
     {
         try {
@@ -124,6 +129,7 @@ final class MovementRepositoryTest extends IntegrationTestCase
     }
 
     #[Trace('[itest->req~submit-hides-other-users-movement~1]')]
+    #[Trace('[itest->req~edit-hides-other-users-movement~1]')]
     public function testItDoesNotFindAMovementForAnotherUser(): void
     {
         $draft = $this->draft();

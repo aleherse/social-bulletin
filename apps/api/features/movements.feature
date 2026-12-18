@@ -3,6 +3,7 @@ Feature: Propose a movement
   As a signed-in user
   I need to draft movement proposals and submit them for publication
 
+  # [atest->req~create-stores-draft~1]
   Scenario: Creating a draft with every field
     When I send a POST request to "/api/session" with body:
       """
@@ -22,6 +23,7 @@ Feature: Propose a movement
     And the JSON at "data.attributes.location" should equal "Málaga"
     And the JSON at "data.id" should not be empty
 
+  # [atest->req~draft-allows-empty-description~1]
   Scenario: A draft can be saved without a description
     When I send a POST request to "/api/session" with body:
       """
@@ -59,6 +61,8 @@ Feature: Propose a movement
       """
     Then the response status code should be 201
 
+  # [atest->req~save-rejects-missing-fields~1]
+  # [atest->req~save-rejects-unknown-area~1]
   Scenario: Missing fields are reported per field
     When I send a POST request to "/api/session" with body:
       """
@@ -74,6 +78,7 @@ Feature: Propose a movement
     And the JSON at "errors[?source.pointer=='/category'].detail | [0]" should not be empty
     And the JSON at "errors[?source.pointer=='/area'].detail | [0]" should not be empty
 
+  # [atest->req~local-area-requires-location~1]
   Scenario: A local area requires a location
     When I send a POST request to "/api/session" with body:
       """
@@ -86,6 +91,7 @@ Feature: Propose a movement
     Then the response status code should be 400
     And the JSON at "errors[?source.pointer=='/location'].detail | [0]" should not be empty
 
+  # [atest->req~create-rejects-guest~1]
   Scenario: Guests cannot create movements
     When I send a POST request to "/api/movements" with body:
       """
@@ -95,6 +101,7 @@ Feature: Propose a movement
     And the response content type should be "application/vnd.api+json"
     And the JSON at "errors[0].status" should equal "401"
 
+  # [atest->req~categories-listed-in-display-order~1]
   Scenario: The category list is served in display order
     When I send a POST request to "/api/session" with body:
       """
@@ -105,6 +112,7 @@ Feature: Propose a movement
     And the JSON at "data" should have 4 items
     And the JSON at "data[0].id" should equal "animal_rights"
 
+  # [atest->req~list-shows-only-own-movements~1]
   Scenario: Users only see their own movements
     Given "other@example.com" has a movement draft titled "Save the Bees"
     When I send a POST request to "/api/session" with body:
@@ -150,6 +158,7 @@ Feature: Propose a movement
     And the JSON at "data.attributes.title" should equal "Save the Bees"
     And the JSON at "data.attributes.status" should equal "draft"
 
+  # [atest->req~show-hides-other-users-movement~1]
   Scenario: Another user's movement is not found
     Given "other@example.com" has a movement draft titled "Save the Bees"
     When I send a POST request to "/api/session" with body:
@@ -203,6 +212,7 @@ Feature: Propose a movement
     And I submit the movement titled "Save the Bees"
     Then the response status code should be 404
 
+  # [atest->req~edit-updates-draft~1]
   Scenario: Editing a draft changes its fields and keeps it a draft
     Given "author@example.com" has a movement draft titled "Save the Bees" with a description
     When I send a POST request to "/api/session" with body:
@@ -218,6 +228,7 @@ Feature: Propose a movement
     And the JSON at "data.attributes.category" should equal "animal_rights"
     And the JSON at "data.attributes.status" should equal "draft"
 
+  # [atest->req~edit-to-international-clears-location~1]
   Scenario: Editing a draft to international clears its location
     Given "author@example.com" has a movement draft titled "Save the Bees"
     When I send a POST request to "/api/session" with body:
@@ -231,6 +242,7 @@ Feature: Propose a movement
     Then the response status code should be 200
     And the JSON at "data.attributes.location" should be null
 
+  # [atest->req~save-rejects-missing-fields~1]
   Scenario: Edits apply the creation validation rules
     Given "author@example.com" has a movement draft titled "Save the Bees"
     When I send a POST request to "/api/session" with body:
@@ -244,6 +256,7 @@ Feature: Propose a movement
     Then the response status code should be 400
     And the JSON at "errors[?source.pointer=='/title'].detail | [0]" should not be empty
 
+  # [atest->req~edit-rejects-non-draft~1]
   Scenario: A proposed movement cannot be edited
     Given "author@example.com" has a proposed movement titled "Save the Bees"
     When I send a POST request to "/api/session" with body:
@@ -257,6 +270,7 @@ Feature: Propose a movement
     Then the response status code should be 409
     And the JSON at "errors[0].title" should not be empty
 
+  # [atest->req~edit-hides-other-users-movement~1]
   Scenario: Another user's movement cannot be edited
     Given "other@example.com" has a movement draft titled "Save the Bees"
     When I send a POST request to "/api/session" with body:
