@@ -158,6 +158,19 @@ services:
     volumes:
       - .:/app
 
+  # Traces docs/specs to the code and tests (`make req-trace`); never started by `make up`.
+  # The repository is read-only; only var/oft, where the HTML report goes, is writable.
+  oft:
+    build: docker/oft
+    profiles: [tools]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    working_dir: /app
+    environment:
+      TZ: UTC
+    volumes:
+      - .:/app:ro
+      - ./var/oft:/app/var/oft
+
 volumes:
   social-bulletin-data:
   composer-cache:
