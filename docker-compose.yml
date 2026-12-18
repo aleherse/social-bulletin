@@ -148,6 +148,7 @@ services:
 
   # ADR-0027: validates the C4 model and renders it into the documentation site; never started by `make up`.
   # Only validate and export run: the image's `server` command needs a paid licence.
+  # Pin a -noble tag, never `latest` or Alpine: the hardened Alpine image fails with "data directory not writable".
   structurizr:
     image: structurizr/structurizr:2026.10.26-noble
     profiles: [tools]

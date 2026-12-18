@@ -69,6 +69,58 @@ workspace "Social Bulletin" "C4 model of Social Bulletin: the single source of t
         bulletin.mapBuilder -> geofabrik "Downloads the Spain extracts from" "HTTPS"
         bulletin.mapBuilder -> overpass "Queries outlying boundaries from" "HTTPS, Overpass QL"
         bulletin.mapBuilder -> bulletin.mapData "Writes places.geojsonl to" "Filesystem locally; HTTPS, S3 API when deployed"
+
+        live = deploymentEnvironment "Live" {
+            !var ENVIRONMENT "live"
+            !var HOST_PREFIX ""
+            !include c4_aws_environment.dsl
+        }
+
+        preview = deploymentEnvironment "Preview" {
+            !var ENVIRONMENT "preview"
+            !var HOST_PREFIX "preview."
+            !include c4_aws_environment.dsl
+        }
+
+        local = deploymentEnvironment "Local" {
+            developerMachine = deploymentNode "Developer machine" "Linux, macOS or WSL2 with Docker; make up starts the stack." "Docker Compose (docker-compose.yml)" {
+                browser = deploymentNode "Web browser" "Trusts the local CA nginx generates in docker/certs." "Web browser" {
+                    web = containerInstance bulletin.web
+                    docs = containerInstance bulletin.docs
+                }
+                nginx = infrastructureNode "nginx" "Terminates TLS for the dev.app, dev.api, dev.doc and dev.realtime hostnames: serves apps/web/dist and apps/docs/dist, passes API requests to php and proxies the websocket to realtime." "nginx (docker/nginx)"
+                php = deploymentNode "php" "Runs requests and console commands; php-test runs the same image on bulletin_test for the test suites." "PHP-FPM 8.5 (docker/php)" {
+                    api = containerInstance bulletin.api
+                }
+                realtimeService = deploymentNode "realtime" "Speaks the AppSync Events protocol, ignores publish signatures, and runs the production authorizer in-process with the key from apps/api/config/jwt." "Node.js (docker/realtime)" {
+                    realtime = containerInstance bulletin.realtime
+                    containerInstance bulletin.authorizer
+                }
+                postgres = deploymentNode "postgres" "Holds bulletin and bulletin_test in the social-bulletin-data volume." "PostgreSQL 17, PostGIS (docker/postgres)" {
+                    containerInstance bulletin.database
+                }
+                map = deploymentNode "map" "Tools profile, started only by make map-data." "osmium-tool (docker/map)" {
+                    containerInstance bulletin.mapBuilder
+                }
+                checkout = deploymentNode "Repository checkout" "Bind-mounted into every service at /app." "Host filesystem" {
+                    containerInstance bulletin.mapData
+                }
+            }
+            tileServers = deploymentNode "OpenStreetMap tile servers" "Public tile service under OpenStreetMap's usage policy (ADR-0024)." "OpenStreetMap Foundation" {
+                softwareSystemInstance osmTiles
+            }
+            geofabrikServers = deploymentNode "Geofabrik download server" "Daily OpenStreetMap extracts." "Geofabrik GmbH" {
+                softwareSystemInstance geofabrik
+            }
+            overpassServers = deploymentNode "Overpass API servers" "Public Overpass instance." "overpass-api.de" {
+                softwareSystemInstance overpass
+            }
+
+            developerMachine.browser.web -> developerMachine.nginx "Loads the compiled bundle from" "HTTPS"
+            developerMachine.browser.docs -> developerMachine.nginx "Loads the documentation site from" "HTTPS"
+            developerMachine.nginx -> developerMachine.php.api "Passes API requests to" "FastCGI"
+            developerMachine.nginx -> developerMachine.realtimeService.realtime "Proxies the websocket to" "HTTP upgrade"
+        }
     }
 
     views {
@@ -85,6 +137,19 @@ workspace "Social Bulletin" "C4 model of Social Bulletin: the single source of t
         component bulletin.api "ApiComponents" "Inside the API: the Symfony layer in apps/api and the framework-free core in packages/core (ADR-0005, ADR-0021)." {
             include *
             autoLayout tb
+        }
+
+        !var ENVIRONMENT "live"
+        !var VIEW_PREFIX "Live"
+        !include c4_aws_views.dsl
+
+        !var ENVIRONMENT "preview"
+        !var VIEW_PREFIX "Preview"
+        !include c4_aws_views.dsl
+
+        deployment bulletin local "LocalDeployment" "Where the system runs on a developer machine with Docker Compose (ADR-0002)." {
+            include *
+            autoLayout lr
         }
 
         styles {
@@ -106,6 +171,17 @@ workspace "Social Bulletin" "C4 model of Social Bulletin: the single source of t
             element "Component" {
                 background #85bbf0
                 color #000000
+            }
+            // Nodes are boundaries around the instances, so they stay light and let the blue containers stand out.
+            element "Deployment Node" {
+                background #ffffff
+                color #444444
+                stroke #888888
+            }
+            element "Infrastructure Node" {
+                background #f2f2f2
+                color #222222
+                stroke #888888
             }
             element "Browser" {
                 shape webbrowser
