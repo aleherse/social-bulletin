@@ -27,6 +27,9 @@ Read this before making changes; the README covers human onboarding.
   Consult relevant ADRs before structural changes,
   and propose a new ADR instead of silently diverging from one.
 - Read `apps/docs/sources/architecture/c4_model.dsl` for the system's structure before structural changes.
+- Build every change to user-visible behaviour through Spec Kit (`/speckit-specify` to `/speckit-converge`), per ADR-0031;
+  fixes, refactors, tooling and infrastructure need no spec.
+  Customise Spec Kit only in `.specify/presets-src/social-bulletin`, never in `.specify/templates/` or `.claude/skills/speckit-*`.
 
 ## Coding Rules
 
@@ -82,18 +85,9 @@ Read this before making changes; the README covers human onboarding.
 `make setup-claude` symlinks `.agents/skills` into `.claude/skills`
 and links `CLAUDE.md` to this file.
 
-## Ignore inactive specs
+## Ignore specs
 
-- Treat `specs/` as an archive: only read the feature named under "Active feature" below.
-- Ignore every other spec, plan and task list unless the user explicitly asks for it;
-  they record past intent and may contradict the current code.
+- Treat `specs/` as an archive: read a spec, plan or task list only while running a Spec Kit command
+  (which finds its feature through `.specify/feature.json`) or when the user names one.
+  The others record past intent and may contradict the current code.
 - Use `docs/decisions/`, `docs/rules/` and the code as the source of truth.
-
-
-<!-- SPECKIT START -->
-## Active feature (Spec Kit)
-
-- Feature: Pin a Movement's Location on a Map
-- Plan: [specs/002-map-pinned-location/plan.md](specs/002-map-pinned-location/plan.md)
-- Spec: [specs/002-map-pinned-location/spec.md](specs/002-map-pinned-location/spec.md)
-<!-- SPECKIT END -->
