@@ -16,7 +16,7 @@ Adopt a monorepo with these top-level areas:
 - `infrastructure/` for deployment scripts.
 - `packages/` for shared libraries and reusable modules.
 - `scripts/` for development/CI/CD scripts.
-- `specs/` as the canonical specification and decision record location.
+- `specs/` for Spec Kit feature specifications, kept as history once a feature is merged.
 
 Each app or package SHALL keep ownership boundaries explicit. Shared packages SHALL NOT depend on deployable apps.
 
