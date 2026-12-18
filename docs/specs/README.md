@@ -149,7 +149,7 @@ Notes:
 
 | Command              | Does                                                                                       |
 |----------------------|--------------------------------------------------------------------------------------------|
-| `make req-lint`      | Lints `docs/specs/reqs` with `scripts/req-lint` (PHP container); exits 1 on any error     |
+| `make req-lint`      | Lints `docs/specs/reqs` and the FR mappings of Implemented specs under `specs/` with `scripts/req-lint` (PHP container); exits 1 on any error |
 | `make req-trace`     | Runs OFT (`docker/oft`, the `oft` service under the `tools` profile): writes `var/oft/trace.html`, prints the plain report and exits non-zero unless the trace is clean |
 | `make openapi-check` | Regenerates `openapi.json` from the attributes and fails if the committed file differs      |
 | `make asyncapi-check`| Regenerates `asyncapi.json` from `asyncapi.yaml` and the notification classes and fails if it differs |
@@ -186,6 +186,7 @@ docs/specs/reqs/x.md:37: warning [compound-response] req~bad-compound~1: the res
 | `id`                | error    | the ID's name is kebab-case                                            |
 | `compound-response` | warning  | " and " / " or " in the response                                       |
 | `tbd`               | warning  | a `[TBD: …]` marker                                                    |
+| `fr-mapping`        | error    | each FR of an Implemented spec ends with `→ req~name~N` or `→ not promoted: <reason>`; with `--spec`, for a spec being promoted, the named items exist |
 
 ### Trace
 

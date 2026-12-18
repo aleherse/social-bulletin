@@ -192,8 +192,8 @@ OFT_INPUTS := docs/specs \
 	apps/web/src apps/web/e2e
 
 .PHONY: req-lint
-req-lint: ## Check the wording of docs/specs/reqs against EARS and BCP 14 with scripts/req-lint
-	$(RUN_PHP) php scripts/req-lint/req-lint.php docs/specs/reqs
+req-lint: ## Check docs/specs/reqs against EARS and BCP 14, and that Implemented specs map every FR, with scripts/req-lint
+	$(RUN_PHP) php scripts/req-lint/req-lint.php
 
 .PHONY: req-trace
 req-trace: ## Trace docs/specs to the code and tests with OpenFastTrace; writes var/oft/trace.html and fails unless the trace is clean

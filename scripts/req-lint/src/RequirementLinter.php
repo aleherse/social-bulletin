@@ -10,20 +10,28 @@ namespace SocialBulletin\Scripts\ReqLint;
  */
 final class RequirementLinter
 {
-    /** The keywords a main clause may use, longest first so "MUST NOT" wins over "MUST". */
+    /**
+     * The keywords a main clause may use, longest first so "MUST NOT" wins over "MUST".
+     */
     private const MAIN_KEYWORDS = ['MUST NOT', 'SHOULD NOT', 'MUST', 'SHOULD', 'MAY'];
 
-    /** Every BCP 14 keyword, for counting; "NOT RECOMMENDED" before "RECOMMENDED". */
+    /**
+     * Every BCP 14 keyword, for counting; "NOT RECOMMENDED" before "RECOMMENDED".
+     */
     private const BCP14 = '/\b(?:MUST NOT|SHALL NOT|SHOULD NOT|NOT RECOMMENDED|MUST|SHALL|SHOULD|REQUIRED|RECOMMENDED|MAY|OPTIONAL)\b/';
 
-    /** Any spelling of a BCP 14 keyword that is not all capitals. */
+    /**
+     * Any spelling of a BCP 14 keyword that is not all capitals.
+     */
     private const NON_CAPITAL_BCP14 = '/\b(?!(?:MUST|SHALL|SHOULD|MAY|REQUIRED|RECOMMENDED|OPTIONAL)\b)(?i:must|shall|should|may|required|recommended|optional)\b/';
 
     private const OFT_KEYWORDS = '/^(Needs|Covers|Rationale|Comment|Depends|Tags|Status|Description):/';
 
     private const ITEM_ID = '/^`?(?<type>[a-z][a-z0-9]*)~(?<name>[^~#`\s]+)(?:~|#)(?<revision>\d+)`?$/';
 
-    /** Clause order of a complex requirement: Where, then While, then When or If. */
+    /**
+     * Clause order of a complex requirement: Where, then While, then When or If.
+     */
     private const CLAUSE_RANK = [
         'where' => 0,
         'while' => 1,
@@ -84,6 +92,14 @@ final class RequirementLinter
         }
 
         return $findings;
+    }
+
+    /**
+     * @return list<string> the IDs of the `req` items a document defines, e.g. `req~submit-draft~1`
+     */
+    public function requirementIds(string $markdown): array
+    {
+        return array_column($this->items($markdown), 'id');
     }
 
     /**
