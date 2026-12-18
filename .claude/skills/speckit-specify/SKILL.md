@@ -7,7 +7,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: github-spec-kit
   source: preset:social-bulletin
-  version: 1.3.0
+  version: 1.4.0
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -355,13 +355,14 @@ Success criteria must be:
 
 These rules extend the steps above.
 
+- Before anything else, check the current branch. On the default branch (`live`), stop and ask the user
+  to create the feature's branch with `wt switch --create <branch>` (ADR-0017) and run the command there.
 - Right below the `**Status**:` line, write this comment, so whoever edits the spec later knows the allowed values:
 
   ```markdown
   <!--
     Allowed values (set by hand, nothing automates it):
     Draft | In Progress | Implemented | Superseded by NNN-name | Abandoned
-    Only the feature named under "Active feature" in AGENTS.md is read by agents.
   -->
   ```
 
