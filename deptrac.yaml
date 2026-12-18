@@ -61,6 +61,12 @@ deptrac:
         - type: classNameRegex
           value: '/^SocialBulletin\\Core\\Domain\\Helper\\(DomainEvent|EventDispatcher)$/'
 
+    # docs/specs: the OpenFastTrace attribute any layer may carry; it depends on nothing but Assert.
+    - name: Trace
+      collectors:
+        - type: classNameRegex
+          value: '/^SocialBulletin\\Core\\Domain\\Helper\\Trace$/'
+
     - name: Repository
       collectors:
         - type: classNameRegex
@@ -79,6 +85,8 @@ deptrac:
               value: DomainEvents
             - type: layer
               value: Repository
+            - type: layer
+              value: Trace
 
     - name: Symfony
       collectors:
@@ -116,12 +124,13 @@ deptrac:
           value: '/^Webmozart/'
 
   ruleset:
-    Framework: [Application, DomainError, DomainEvents, Symfony, SymfonyContracts, SymfonyUid, Doctrine, Psr, Assert]
-    Database: [DBAL, Psr]
-    System: [Symfony, Doctrine, DBAL, Psr]
-    Application: [Provider, Domain, DomainError, Repository, SymfonyContracts, SymfonyUid, Psr, Assert]
-    Provider: [Application, Domain, DomainError, SymfonyContracts, SymfonyUid, DBAL, Psr, Assert]
-    Repository: [Domain, DomainError, DomainEvents, SymfonyContracts, SymfonyUid, DBAL, Psr, Assert]
-    Domain: [DomainError, DomainEvents, SymfonyContracts, SymfonyUid, Psr, Assert]
-    DomainEvents: [SymfonyContracts, SymfonyUid, Psr, Assert]
-    DomainError: [Domain, SymfonyContracts, SymfonyUid, Psr, Assert]
+    Framework: [Application, DomainError, DomainEvents, Symfony, SymfonyContracts, SymfonyUid, Doctrine, Psr, Assert, Trace]
+    Database: [DBAL, Psr, Trace]
+    System: [Symfony, Doctrine, DBAL, Psr, Trace]
+    Application: [Provider, Domain, DomainError, Repository, SymfonyContracts, SymfonyUid, Psr, Assert, Trace]
+    Provider: [Application, Domain, DomainError, SymfonyContracts, SymfonyUid, DBAL, Psr, Assert, Trace]
+    Repository: [Domain, DomainError, DomainEvents, SymfonyContracts, SymfonyUid, DBAL, Psr, Assert, Trace]
+    Domain: [DomainError, DomainEvents, SymfonyContracts, SymfonyUid, Psr, Assert, Trace]
+    DomainEvents: [SymfonyContracts, SymfonyUid, Psr, Assert, Trace]
+    DomainError: [Domain, SymfonyContracts, SymfonyUid, Psr, Assert, Trace]
+    Trace: [Assert]
