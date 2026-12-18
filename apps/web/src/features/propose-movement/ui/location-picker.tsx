@@ -10,11 +10,14 @@ import { type PlaceLookupStatus, usePlaceLookup } from '../model/use-place-looku
 
 type PositionStatus = 'idle' | 'pending' | 'denied' | 'unavailable';
 
+// [impl->req~position-failure-explained~1]
 const POSITION_MESSAGES: Partial<Record<PositionStatus, string>> = {
   denied: 'movements.form.map.positionDenied',
   unavailable: 'movements.form.map.positionUnavailable',
 };
 
+// [impl->req~no-place-explained~1]
+// [impl->req~lookup-failure-explained~1]
 const LOOKUP_MESSAGES: Partial<Record<PlaceLookupStatus, string>> = {
   'not-found': 'movements.form.map.placeNotFound',
   unavailable: 'movements.form.map.lookupFailed',
@@ -26,13 +29,19 @@ interface LocationPickerProps {
   onPlaceFound: (name: string) => void;
 }
 
-/** The pinned point lives here only, while the form is open; nothing but the found name leaves (FR-005). */
+/** The pinned point lives here only, while the form is open; nothing but the found name leaves. */
 export function LocationPicker({ area, onPin, onPlaceFound }: LocationPickerProps) {
   const { t } = useTranslation();
+  // [impl->req~saved-draft-opens-without-marker~1]
+  // [impl->req~typed-name-keeps-marker~1]
+  // [impl->req~form-saves-name-without-point~1]
   const [point, setPoint] = useState<GeoPoint | null>(null);
   const [position, setPosition] = useState<PositionStatus>('idle');
   const lookup = usePlaceLookup({ onFound: onPlaceFound });
 
+  // [impl->req~map-click-places-marker~1]
+  // [impl->req~marker-fills-location-name~1]
+  // [impl->req~area-change-keeps-location-name~1]
   const pick = (picked: GeoPoint) => {
     setPosition('idle');
     setPoint(picked);
@@ -40,6 +49,8 @@ export function LocationPicker({ area, onPin, onPlaceFound }: LocationPickerProp
     void lookup.lookUp(picked, area);
   };
 
+  // [impl->req~my-location-places-marker~1]
+  // [impl->req~position-asked-only-on-request~1]
   const pickCurrentPosition = async () => {
     setPosition('pending');
     lookup.dismiss();

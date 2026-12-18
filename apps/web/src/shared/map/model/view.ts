@@ -5,5 +5,6 @@
  */
 export const INITIAL_VIEW = { center: { lat: 45, lon: -4 }, zoom: 4 } as const;
 
-/** OpenStreetMap's public raster tiles (FR-011); their usage policy requires the attribution. */
+/** OpenStreetMap's public raster tiles; their usage policy requires the attribution. */
+// [impl->req~map-uses-openstreetmap-tiles-with-credit~1]
 export const TILES_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';

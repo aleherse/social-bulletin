@@ -79,6 +79,8 @@ afterEach(() => {
 });
 
 describe('LocationPicker', () => {
+  // [utest->req~map-click-places-marker~1]
+  // [utest->req~marker-fills-location-name~1]
   it('pins the point, looks up its name at the area level, and reports it', async () => {
     const lookup = deferred<string | null>();
     vi.mocked(lookUpPlaceName).mockReturnValue(lookup.promise);
@@ -98,6 +100,7 @@ describe('LocationPicker', () => {
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 
+  // [utest->req~no-place-explained~1]
   it('keeps the marker and explains when no place is at that level', async () => {
     vi.mocked(lookUpPlaceName).mockResolvedValue(null);
     const { onPlaceFound } = renderPicker();
@@ -111,6 +114,7 @@ describe('LocationPicker', () => {
     expect(locationMapStub.props?.point).toEqual(HUELIN);
   });
 
+  // [utest->req~lookup-failure-explained~1]
   it('explains when the lookup is unavailable', async () => {
     vi.mocked(lookUpPlaceName).mockRejectedValue(new PlaceLookupUnavailable());
     const { onPlaceFound } = renderPicker();
@@ -171,6 +175,7 @@ describe('LocationPicker', () => {
     expect(onPin).toHaveBeenCalledTimes(2);
   });
 
+  // [utest->req~area-change-keeps-location-name~1]
   it('looks up at the area chosen when the pin was placed', async () => {
     const lookup = deferred<string | null>();
     vi.mocked(lookUpPlaceName).mockReturnValue(lookup.promise);
@@ -211,6 +216,7 @@ describe('LocationPicker', () => {
   describe('use my location', () => {
     const useMyLocation = () => screen.getByRole('button', { name: 'Use my location' });
 
+    // [utest->req~my-location-places-marker~1]
     it('pins the position and names it as a click would', async () => {
       vi.mocked(currentPosition).mockResolvedValue(HUELIN);
       vi.mocked(lookUpPlaceName).mockResolvedValue('Málaga');
@@ -224,6 +230,7 @@ describe('LocationPicker', () => {
       expect(onPlaceFound).toHaveBeenCalledWith('Málaga');
     });
 
+    // [utest->req~position-failure-explained~1]
     it('explains a refused permission and changes nothing else', async () => {
       vi.mocked(lookUpPlaceName).mockReturnValue(deferred<string | null>().promise);
       vi.mocked(currentPosition).mockRejectedValue(new PositionDenied());
@@ -243,6 +250,7 @@ describe('LocationPicker', () => {
       expect(locationMapStub.props?.point).toEqual(MADRID);
     });
 
+    // [utest->req~position-failure-explained~1]
     it('explains an unavailable position', async () => {
       vi.mocked(currentPosition).mockRejectedValue(new PositionUnavailable());
       renderPicker();
@@ -268,6 +276,7 @@ describe('LocationPicker', () => {
       expect(useMyLocation()).toBeEnabled();
     });
 
+    // [utest->req~position-asked-only-on-request~1]
     it('never asks for the position until chosen', () => {
       renderPicker();
 

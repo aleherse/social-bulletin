@@ -12,6 +12,7 @@ import { INITIAL_VIEW, TILES_URL } from '../model/view.ts';
 const PINNED_ZOOM = 14;
 const MAX_ZOOM = 19;
 
+// [impl->req~map-uses-openstreetmap-tiles-with-credit~1]
 // The Open Database License requires the OpenStreetMap credit wherever the data is shown.
 const ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
@@ -36,6 +37,7 @@ export function LocationMap({ label, markerLabel, point, onPick }: LocationMapPr
 
 function PickOnClick({ onPick }: { onPick: (point: GeoPoint) => void }) {
   useMapEvents({
+    // [impl->req~map-click-places-marker~1]
     click(event) {
       onPick({ lat: event.latlng.lat, lon: wrapLongitude(event.latlng.lng) });
     },

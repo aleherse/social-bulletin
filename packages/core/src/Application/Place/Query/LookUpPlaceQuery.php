@@ -23,7 +23,7 @@ final readonly class LookUpPlaceQuery extends BaseQuery
     /**
      * @param array<string, mixed> $payload
      *
-     * @throws InvalidPlaceLookup naming the field, never echoing its value (FR-005)
+     * @throws InvalidPlaceLookup naming the field, never echoing its value
      */
     private function __construct(array $payload)
     {

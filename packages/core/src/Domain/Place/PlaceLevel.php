@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SocialBulletin\Core\Domain\Place;
 
+use SocialBulletin\Core\Domain\Helper\Trace;
 use SocialBulletin\Core\Domain\Movement\Area;
 
 /**
@@ -30,6 +31,7 @@ final readonly class PlaceLevel
     /**
      * @throws InvalidPlaceLookup for an area no single place stands for
      */
+    #[Trace('[impl->req~lookup-names-smallest-place-at-rank~1]')]
     public static function forArea(Area $area): self
     {
         $adminLevel = self::AREA_LEVELS[$area->value] ?? null;

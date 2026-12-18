@@ -9,6 +9,9 @@ import { signIn } from './support/session.ts';
 
 const OSM_TILE = /^https:\/\/tile\.openstreetmap\.org\/\d+\/\d+\/\d+\.png$/;
 
+// [etest->req~form-shows-map-for-local-area~1]
+// [etest->req~map-click-places-marker~1]
+// [etest->req~marker-fills-location-name~1]
 test('an author pins a neighbourhood on the map and saves its name', async ({ page }) => {
   await signIn(page, 'author@example.com');
   const tileRequest = page.waitForRequest(OSM_TILE);
@@ -33,6 +36,8 @@ test('an author pins a neighbourhood on the map and saves its name', async ({ pa
   await expect(row).toContainText('Neighborhood · Huelin · Cooperative');
 });
 
+// [etest->req~my-location-places-marker~1]
+// [etest->req~marker-fills-location-name~1]
 test('an author pins their current position and saves its name', async ({ context, page }) => {
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({ latitude: 36.7033, longitude: -4.4366 });
