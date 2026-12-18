@@ -8,6 +8,7 @@ export function SubmitMovementButton({ movement }: { movement: Movement }) {
   const { t } = useTranslation();
   const submit = useSubmitMovement();
 
+  // [impl->req~submit-button-only-for-drafts~1]
   if (movement.status !== 'draft') {
     return null;
   }

@@ -8,6 +8,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Doctrine\DBAL\Query\QueryBuilder;
 use SocialBulletin\Core\Domain\Helper\EventDispatcher;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use SocialBulletin\Core\Domain\User\UserId;
 use Symfony\Component\Uid\Uuid;
 
@@ -64,6 +65,7 @@ class MovementRepository
         $this->events->dispatch(...$movement->pullEvents());
     }
 
+    #[Trace('[impl->req~submit-hides-other-users-movement~1]')]
     public function authorMovement(string $id, UserId $authorId): Movement
     {
         if (! Uuid::isValid($id)) {

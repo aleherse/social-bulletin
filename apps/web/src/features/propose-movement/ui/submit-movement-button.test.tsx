@@ -70,6 +70,7 @@ describe('SubmitMovementButton', () => {
     ).toBeInTheDocument();
   });
 
+  // [utest->req~submit-button-only-for-drafts~1]
   it('renders nothing once the movement left draft', () => {
     renderButton({ ...draft, status: 'proposed' });
 

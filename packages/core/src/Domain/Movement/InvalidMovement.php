@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace SocialBulletin\Core\Domain\Movement;
 
 use SocialBulletin\Core\Domain\Helper\DomainError;
+use SocialBulletin\Core\Domain\Helper\Trace;
 
 final class InvalidMovement extends \DomainException implements DomainError
 {
+    #[Trace('[impl->req~submit-rejects-empty-description~1]')]
     public const int STATUS_CODE = 400;
 
     /**

@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Movement;
 
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tests\Support\RecordingEventDispatcher;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use SocialBulletin\Core\Domain\Movement\Events\MovementHasBeenCreated;
 use SocialBulletin\Core\Domain\Movement\Events\MovementHasBeenSubmitted;
 use SocialBulletin\Core\Domain\Movement\Events\MovementHasBeenUpdated;
@@ -107,6 +108,7 @@ final class MovementRepositoryTest extends IntegrationTestCase
         self::assertInstanceOf(MovementHasBeenUpdated::class, $dispatched[1]);
     }
 
+    #[Trace('[itest->req~submit-notifies-author~1]')]
     public function testItPublishesTheSubmissionWhenAStoredMovementIsSubmitted(): void
     {
         $draft = $this->draft(description: '## Why');

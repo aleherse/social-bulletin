@@ -7,6 +7,7 @@ namespace spec\SocialBulletin\Core\Application\Movement\Command;
 use PhpSpec\ObjectBehavior;
 use Prophecy\Argument;
 use SocialBulletin\Core\Application\Movement\Command\SubmitMovementCommand;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use SocialBulletin\Core\Domain\Movement\InvalidMovement;
 use SocialBulletin\Core\Domain\Movement\Movement;
 use SocialBulletin\Core\Domain\Movement\MovementId;
@@ -27,6 +28,7 @@ final class SubmitMovementHandlerSpec extends ObjectBehavior
         $this->beConstructedWith($movements);
     }
 
+    #[Trace('[utest->req~submit-proposes-described-draft~1]')]
     public function it_saves_the_described_draft_as_proposed(
         MovementRepository $movements,
     ): void {
@@ -39,6 +41,7 @@ final class SubmitMovementHandlerSpec extends ObjectBehavior
         $this->__invoke($this->command());
     }
 
+    #[Trace('[utest->req~submit-rejects-empty-description~1]')]
     public function it_saves_nothing_when_the_draft_has_no_description(
         MovementRepository $movements,
     ): void {
@@ -48,6 +51,7 @@ final class SubmitMovementHandlerSpec extends ObjectBehavior
         $this->shouldThrow(InvalidMovement::class)->during('__invoke', [$this->command()]);
     }
 
+    #[Trace('[utest->req~submit-rejects-non-draft~1]')]
     public function it_refuses_to_submit_a_movement_that_left_draft(
         MovementRepository $movements,
     ): void {
@@ -59,6 +63,7 @@ final class SubmitMovementHandlerSpec extends ObjectBehavior
         $this->shouldThrow(MovementNotDraft::class)->during('__invoke', [$this->command()]);
     }
 
+    #[Trace('[utest->req~submit-hides-other-users-movement~1]')]
     public function it_saves_nothing_when_the_repository_hides_the_movement(
         MovementRepository $movements,
     ): void {
