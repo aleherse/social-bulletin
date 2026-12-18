@@ -171,6 +171,23 @@ services:
       - .:/app:ro
       - ./var/oft:/app/var/oft
 
+  # Spec Kit's CLI (`make speckit`, scripts/speckit-upgrade); never started by `make up`.
+  # It writes the installed preset, the agent skills and Spec Kit's state, so the repository is mounted read-write.
+  speckit:
+    build: docker/speckit
+    profiles: [tools]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    working_dir: /app
+    environment:
+      TZ: UTC
+      HOME: /tmp
+      # The repository belongs to the host user, which git inside the container does not know.
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: safe.directory
+      GIT_CONFIG_VALUE_0: /app
+    volumes:
+      - .:/app
+
 volumes:
   social-bulletin-data:
   composer-cache:
