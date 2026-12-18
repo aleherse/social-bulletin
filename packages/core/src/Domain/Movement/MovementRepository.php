@@ -23,6 +23,8 @@ class MovementRepository
     /**
      * @throws InvalidMovement when the category isn't in the managed list
      */
+    #[Trace('[impl->req~movement-records-author-and-times~1]')]
+    #[Trace('[impl->req~save-rejects-unknown-category~1]')]
     public function save(Movement $movement): void
     {
         try {
@@ -66,6 +68,7 @@ class MovementRepository
     }
 
     #[Trace('[impl->req~submit-hides-other-users-movement~1]')]
+    #[Trace('[impl->req~edit-hides-other-users-movement~1]')]
     public function authorMovement(string $id, UserId $authorId): Movement
     {
         if (! Uuid::isValid($id)) {

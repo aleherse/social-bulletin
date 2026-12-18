@@ -8,6 +8,7 @@ use PhpSpec\ObjectBehavior;
 use SocialBulletin\Core\Application\Movement\Model\Category;
 use SocialBulletin\Core\Application\Movement\Provider\CategoryProvider;
 use SocialBulletin\Core\Application\Movement\Query\ListCategoriesQuery;
+use SocialBulletin\Core\Domain\Helper\Trace;
 
 final class ListCategoriesHandlerSpec extends ObjectBehavior
 {
@@ -16,6 +17,7 @@ final class ListCategoriesHandlerSpec extends ObjectBehavior
         $this->beConstructedWith($categories);
     }
 
+    #[Trace('[utest->req~categories-listed-in-display-order~1]')]
     public function it_lists_the_categories_in_the_order_the_provider_gives_them(
         CategoryProvider $categories,
     ): void {

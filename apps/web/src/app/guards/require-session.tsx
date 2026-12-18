@@ -15,6 +15,7 @@ export function RequireSession() {
     return <p className="text-sm text-muted-foreground">{t('app.loading')}</p>;
   }
 
+  // [impl->req~guest-sent-to-sign-in~1]
   if (currentUser.data === null || currentUser.data === undefined) {
     const prefix = `/${locale}`;
     const attempted = location.pathname.startsWith(prefix)

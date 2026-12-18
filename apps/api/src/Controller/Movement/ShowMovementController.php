@@ -10,6 +10,7 @@ use App\Messenger\QueryBus;
 use SocialBulletin\Core\Application\Movement\Model\Movement;
 use SocialBulletin\Core\Application\Movement\Query\ShowMovementQuery;
 use SocialBulletin\Core\Application\User\Model\User;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use Symfony\Component\Routing\Attribute\Route;
 
 final readonly class ShowMovementController
@@ -19,6 +20,7 @@ final readonly class ShowMovementController
     ) {
     }
 
+    #[Trace('[api->req~show-hides-other-users-movement~1]')]
     #[JsonApi(MovementTransformer::class, 'movements')]
     #[Route('/api/movements/{id}', name: 'api_movements_show', methods: ['GET'])]
     public function __invoke(string $id, User $currentUser): Movement

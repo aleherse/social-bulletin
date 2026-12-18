@@ -38,6 +38,7 @@ final class Movement
     /**
      * @throws InvalidMovement when any field fails stage validation
      */
+    #[Trace('[impl->req~create-stores-draft~1]')]
     public static function draft(
         MovementId $id,
         UserId $authorId,
@@ -99,6 +100,8 @@ final class Movement
      * @throws MovementNotDraft when the movement already left `draft`
      * @throws InvalidMovement  when any field fails stage validation
      */
+    #[Trace('[impl->req~edit-updates-draft~1]')]
+    #[Trace('[impl->req~edit-to-international-clears-location~1]')]
     public function edit(
         string $title,
         string $description,
@@ -118,8 +121,6 @@ final class Movement
     }
 
     /**
-     * FR-006: `draft` -> `proposed`, only with a non-empty description.
-     *
      * @throws MovementNotDraft when the movement already left `draft`
      * @throws InvalidMovement  when the description is still empty
      */
@@ -180,11 +181,10 @@ final class Movement
     }
 
     /**
-     * FR-007: a movement only changes while it is a `draft`.
-     *
      * @throws MovementNotDraft when the movement already left `draft`
      */
     #[Trace('[impl->req~submit-rejects-non-draft~1]')]
+    #[Trace('[impl->req~edit-rejects-non-draft~1]')]
     private function assertDraft(): void
     {
         if (MovementStatus::Draft !== $this->status) {
@@ -195,6 +195,13 @@ final class Movement
     /**
      * @throws InvalidMovement when any field fails stage validation
      */
+    #[Trace('[impl->req~draft-allows-empty-description~1]')]
+    #[Trace('[impl->req~save-rejects-unknown-area~1]')]
+    #[Trace('[impl->req~local-area-requires-location~1]')]
+    #[Trace('[impl->req~international-rejects-location~1]')]
+    #[Trace('[impl->req~save-rejects-missing-fields~1]')]
+    #[Trace('[impl->req~title-limited-to-200-characters~1]')]
+    #[Trace('[impl->req~description-limited-to-20000-characters~1]')]
     private static function assertValidFields(
         string $title,
         string $description,

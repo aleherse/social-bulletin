@@ -13,6 +13,7 @@ use SocialBulletin\Core\Application\Movement\Command\UpdateMovementCommand;
 use SocialBulletin\Core\Application\Movement\Model\Movement;
 use SocialBulletin\Core\Application\Movement\Query\ShowMovementQuery;
 use SocialBulletin\Core\Application\User\Model\User;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use Symfony\Component\Routing\Attribute\Route;
 
 final readonly class UpdateMovementController
@@ -26,6 +27,7 @@ final readonly class UpdateMovementController
     /**
      * @param array<string, mixed> $payload
      */
+    #[Trace('[api->req~edit-updates-draft~1]')]
     #[JsonApi(MovementTransformer::class, 'movements')]
     #[Route('/api/movements/{id}', name: 'api_movements_update', methods: ['PATCH'])]
     public function __invoke(User $currentUser, #[JsonApiPayload('movements', UpdateMovementCommand::class)] array $payload, string $id): Movement

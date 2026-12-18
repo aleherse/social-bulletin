@@ -121,36 +121,46 @@ confirming the changes persist while the movement is still a draft.
   with a title, a category, an area level, and a location;
   the markdown description is optional while the movement is a `draft`;
   guests MUST NOT be able to create movements.
+  → req~create-stores-draft~1, req~draft-allows-empty-description~1, req~create-rejects-guest~1, req~guest-sent-to-sign-in~1
 - **FR-002**: The category MUST be chosen from a managed list of
   categories (including at least `animal_rights`, `anti-racism`,
   `black_power`, `cooperative`); free-text categories MUST NOT be
   accepted.
+  → req~categories-listed-in-display-order~1, req~save-rejects-unknown-category~1
 - **FR-003**: The area MUST be one of `international`, `national`,
   `state`, `province`, `region`, `municipality`, `neighborhood`.
+  → req~save-rejects-unknown-area~1
 - **FR-004**: Every movement except `international` ones MUST have a
   location naming the place the area refers to;
   `international` movements carry no location.
+  → req~local-area-requires-location~1, req~international-rejects-location~1, req~edit-to-international-clears-location~1, req~form-hides-location-for-international~1
 - **FR-005**: A movement MUST always be in exactly one status:
   `draft`, `proposed`, or `published`; new movements start as `draft`.
+  → req~create-stores-draft~1
 - **FR-006**: The only status transition this feature provides is
   `draft` → `proposed`, performed by the author;
   any other transition MUST be rejected.
   Submitting a draft as `proposed` MUST be rejected while its
   description is empty.
+  → req~submit-proposes-described-draft~1, req~submit-rejects-empty-description~1, req~submit-rejects-non-draft~1, req~submit-hides-other-users-movement~1
 - **FR-007**: Only the author MUST be able to view a movement while it
   is in `draft` or `proposed`; editing MUST be possible only while the
   movement is in `draft`, and only by its author.
+  → req~list-shows-only-own-movements~1, req~show-hides-other-users-movement~1, req~edit-updates-draft~1, req~edit-rejects-non-draft~1, req~edit-hides-other-users-movement~1, req~edit-form-only-for-drafts~1
 - **FR-008**: The system MUST validate presence of the fields required
   at each stage (title, category, area, and location from the first
   save; description from submission onwards).
   Markdown descriptions are stored as the author wrote them; whenever
   the system renders one, the rendered output MUST NOT execute
   scripts or embed raw HTML.
+  → req~save-rejects-missing-fields~1, req~form-requires-fields~1, req~submit-rejects-empty-description~1, req~description-renders-without-html~1
 - **FR-009**: The system MUST record who proposed each movement and when
   it was created and last updated.
+  → req~movement-records-author-and-times~1
 - **FR-010**: Titles MUST be limited to 200 characters and
   descriptions to 20,000 characters; input beyond a limit MUST be
   rejected with a message stating the limit.
+  → req~title-limited-to-200-characters~1, req~description-limited-to-20000-characters~1
 
 ### Key Entities
 

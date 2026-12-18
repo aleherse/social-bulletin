@@ -44,6 +44,7 @@ async function createDraft(page: Page, fields: MovementFields) {
   await expect(page.getByRole('heading', { name: 'My movements' })).toBeVisible();
 }
 
+// [etest->req~guest-sent-to-sign-in~1]
 test('a guest is sent to sign in, then back to where they were going', async ({ page }) => {
   // ADR-0019: the route guard redirects and records the attempted path.
   await page.goto('/en/movements');
@@ -58,6 +59,7 @@ test('a guest is sent to sign in, then back to where they were going', async ({ 
   await expect(page).toHaveURL(/\/en\/movements$/);
 });
 
+// [etest->req~create-stores-draft~1]
 // [etest->req~submit-proposes-described-draft~1]
 // [etest->req~submit-button-only-for-drafts~1]
 test('an author drafts a movement, finds it listed, and submits it as a proposal', async ({
@@ -88,6 +90,7 @@ test('an author drafts a movement, finds it listed, and submits it as a proposal
   await expect(page.getByRole('button', { name: 'Submit proposal' })).toBeHidden();
 });
 
+// [etest->req~form-hides-location-for-international~1]
 test('an international movement is saved without a location', async ({ page }) => {
   await signIn(page, 'author@example.com');
 
@@ -107,6 +110,7 @@ test('an international movement is saved without a location', async ({ page }) =
   await expect(row).toContainText('International · Animal rights');
 });
 
+// [etest->req~edit-updates-draft~1]
 test('an author edits a draft before submitting it', async ({ page }) => {
   await signIn(page, 'author@example.com');
 

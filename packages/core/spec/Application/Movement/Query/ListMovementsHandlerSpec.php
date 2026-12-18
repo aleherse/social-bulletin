@@ -8,6 +8,7 @@ use PhpSpec\ObjectBehavior;
 use SocialBulletin\Core\Application\Movement\Model\Movement;
 use SocialBulletin\Core\Application\Movement\Provider\MovementProvider;
 use SocialBulletin\Core\Application\Movement\Query\ListMovementsQuery;
+use SocialBulletin\Core\Domain\Helper\Trace;
 
 final class ListMovementsHandlerSpec extends ObjectBehavior
 {
@@ -18,6 +19,7 @@ final class ListMovementsHandlerSpec extends ObjectBehavior
         $this->beConstructedWith($movements);
     }
 
+    #[Trace('[utest->req~list-shows-only-own-movements~1]')]
     public function it_lists_the_movements_the_provider_holds_for_the_author(
         MovementProvider $movements,
     ): void {

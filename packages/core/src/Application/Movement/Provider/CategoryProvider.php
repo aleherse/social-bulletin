@@ -6,6 +6,7 @@ namespace SocialBulletin\Core\Application\Movement\Provider;
 
 use Doctrine\DBAL\Connection;
 use SocialBulletin\Core\Application\Movement\Model\Category;
+use SocialBulletin\Core\Domain\Helper\Trace;
 
 class CategoryProvider
 {
@@ -17,6 +18,7 @@ class CategoryProvider
     /**
      * @return list<Category> in display order
      */
+    #[Trace('[impl->req~categories-listed-in-display-order~1]')]
     public function all(): array
     {
         /** @var list<string> $ids */

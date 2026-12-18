@@ -1,7 +1,8 @@
 import Markdown from 'react-markdown';
 
+// [impl->req~description-renders-without-html~1]
 /**
- * FR-008: react-markdown builds React elements from the markdown AST and
+ * react-markdown builds React elements from the markdown AST and
  * never injects raw HTML (no rehype-raw), so descriptions cannot execute
  * scripts or embed unsafe markup.
  */

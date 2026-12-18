@@ -7,6 +7,7 @@ namespace SocialBulletin\Core\Application\Movement\Provider;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Query\QueryBuilder;
 use SocialBulletin\Core\Application\Movement\Model\Movement;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use SocialBulletin\Core\Domain\Movement\MovementNotFound;
 use Symfony\Component\Uid\Uuid;
 
@@ -20,6 +21,7 @@ class MovementProvider
     /**
      * @return list<Movement> newest first
      */
+    #[Trace('[impl->req~list-shows-only-own-movements~1]')]
     public function byAuthor(string $authorId): array
     {
         /** @var list<array<string, string|null>> $rows */
@@ -36,6 +38,7 @@ class MovementProvider
     /**
      * @throws MovementNotFound when unknown or owned by another user
      */
+    #[Trace('[impl->req~show-hides-other-users-movement~1]')]
     public function authorMovement(string $id, string $authorId): Movement
     {
         // Route parameters are arbitrary text; PostgreSQL rejects

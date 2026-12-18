@@ -17,4 +17,5 @@ security:
             jwt: ~
 
     access_control:
+        # [impl->req~create-rejects-guest~1]
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }

@@ -1,0 +1,282 @@
+# Requirements: Propose a movement
+
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+"SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL"
+in this document are to be interpreted as described in BCP 14 [RFC2119] [RFC8174]
+when, and only when, they appear in all capitals, as shown here.
+
+These requirements describe what the code and its tests do today.
+Terms are defined in the [glossary](../glossary.md).
+
+## Creating a draft
+
+### A new movement is stored as its author's draft
+
+`req~create-stores-draft~1`
+
+When a user creates a movement with a title, a category, an area and, unless the area is `international`, a location,
+the API MUST store it as a draft authored by that user.
+
+Covers: feat~propose-movement~1
+
+Needs: api, impl, utest, itest, atest, etest
+
+### A draft may have an empty description
+
+`req~draft-allows-empty-description~1`
+
+While a movement is a draft,
+the API MUST accept an empty description.
+
+Covers: feat~propose-movement~1
+
+Needs: impl, utest, atest
+
+### Guests cannot create movements
+
+`req~create-rejects-guest~1`
+
+If a request without a session creates a movement,
+then the API MUST reject it with HTTP status 401.
+
+Comment:
+Every `/api` path requires a session (`apps/api/config/packages/security.yaml`).
+
+Covers: feat~propose-movement~1
+
+Needs: impl, atest
+
+### Guests are sent to sign in
+
+`req~guest-sent-to-sign-in~1`
+
+If a visitor without a session opens a movements page,
+then the web app MUST send them to the sign-in page.
+
+Covers: feat~propose-movement~1
+
+Needs: impl, utest, etest
+
+## Fields
+
+### Categories come from a managed list
+
+`req~categories-listed-in-display-order~1`
+
+The API MUST list the managed categories in their display order.
+
+Covers: feat~propose-movement~1
+
+Needs: api, impl, utest, atest
+
+### A category outside the managed list is rejected
+
+`req~save-rejects-unknown-category~1`
+
+If a user saves a movement whose category is not in the managed list,
+then the API MUST reject it with HTTP status 400.
+
+Comment:
+The database's foreign key decides, so a PHPUnit integration test is the lowest layer that proves it.
+
+Covers: feat~propose-movement~1
+
+Needs: impl, itest
+
+### An area outside the seven levels is rejected
+
+`req~save-rejects-unknown-area~1`
+
+If a user saves a movement whose area is not
+`international`, `national`, `state`, `province`, `region`, `municipality` or `neighborhood`,
+then the API MUST reject it with HTTP status 400.
+
+Covers: feat~propose-movement~1
+
+Needs: impl, utest, atest
+
+### A local area needs a location
+
+`req~local-area-requires-location~1`
+
+If a user saves a movement whose area is not `international` without a location,
+then the API MUST reject it with HTTP status 400.
+
+Covers: feat~propose-movement~1
+
+Needs: impl, utest, atest
+
+### An international movement has no location
+
+`req~international-rejects-location~1`
+
+If a user creates a movement whose area is `international` with a location,
+then the API MUST reject it with HTTP status 400.
+
+Covers: feat~propose-movement~1
+
+Needs: impl, utest
+
+### Editing to international clears the location
+
+`req~edit-to-international-clears-location~1`
+
+When an author edits a draft's area to `international`,
+the API MUST clear its location.
+
+Covers: feat~propose-movement~1
+
+Needs: impl, utest, atest
+
+### The form hides the location for international movements
+
+`req~form-hides-location-for-international~1`
+
+While the movement form's area is `international`,
+the web app MUST NOT show the location field.
+
+Covers: feat~propose-movement~1
+
+Needs: impl, utest, etest
+
+### Missing fields are reported per field
+
+`req~save-rejects-missing-fields~1`
+
+If a user saves a movement without a title, a category or an area,
+then the API MUST reject it with HTTP status 400, with an error pointing at each missing field.
+
+Comment:
+Creating and editing apply the same rules.
+
+Covers: feat~propose-movement~1
+
+Needs: impl, utest, atest
+
+### The form checks the mandatory fields before sending
+
+`req~form-requires-fields~1`
+
+If an author saves the movement form with an empty title, category, area or local-area location,
+then the web app MUST NOT send the movement to the API.
+
+Covers: feat~propose-movement~1
+
+Needs: impl, utest
+
+### A title is limited to 200 characters
+
+`req~title-limited-to-200-characters~1`
+
+If a user saves a movement whose title is longer than 200 characters,
+then the API MUST reject it with HTTP status 400.
+
+Covers: feat~propose-movement~1
+
+Needs: impl, utest
+
+### A description is limited to 20,000 characters
+
+`req~description-limited-to-20000-characters~1`
+
+If a user saves a movement whose description is longer than 20,000 characters,
+then the API MUST reject it with HTTP status 400.
+
+Covers: feat~propose-movement~1
+
+Needs: impl, utest
+
+### A description renders without raw HTML
+
+`req~description-renders-without-html~1`
+
+When the web app shows a movement's description,
+the web app MUST NOT render raw HTML from its Markdown.
+
+Comment:
+Raw HTML is how a description could run a script or embed markup;
+`react-markdown` builds elements from the Markdown syntax tree and leaves raw HTML out.
+
+Covers: feat~propose-movement~1
+
+Needs: impl, utest
+
+### Each movement records its author and times
+
+`req~movement-records-author-and-times~1`
+
+The API MUST store each movement's author, creation time and last update time.
+
+Covers: feat~propose-movement~1
+
+Needs: impl, itest
+
+## Reading and editing
+
+### Users see only their own movements
+
+`req~list-shows-only-own-movements~1`
+
+The API MUST list only the movements the requesting user authored.
+
+Covers: feat~propose-movement~1
+
+Needs: api, impl, utest, atest
+
+### Another user's movement is not found
+
+`req~show-hides-other-users-movement~1`
+
+If a user requests a movement that another user authored,
+then the API MUST reject the request with HTTP status 404.
+
+Rationale:
+Answering 404 rather than 403 does not reveal that the movement exists.
+
+Covers: feat~propose-movement~1
+
+Needs: api, impl, utest, atest
+
+### Editing a draft keeps it a draft
+
+`req~edit-updates-draft~1`
+
+When an author edits a draft,
+the API MUST store the new fields without changing its status.
+
+Covers: feat~propose-movement~1
+
+Needs: api, impl, utest, itest, atest, etest
+
+### Only a draft can be edited
+
+`req~edit-rejects-non-draft~1`
+
+If an author edits a movement whose status is not `draft`,
+then the API MUST reject the edit with HTTP status 409.
+
+Covers: feat~propose-movement~1
+
+Needs: impl, utest, atest
+
+### Another user's movement cannot be edited
+
+`req~edit-hides-other-users-movement~1`
+
+If a user edits a movement that another user authored,
+then the API MUST reject the edit with HTTP status 404.
+
+Covers: feat~propose-movement~1
+
+Needs: impl, utest, itest, atest
+
+### Only a draft offers the edit form
+
+`req~edit-form-only-for-drafts~1`
+
+While a movement's status is not `draft`,
+the web app MUST NOT show its edit form.
+
+Covers: feat~propose-movement~1
+
+Needs: impl, utest

@@ -13,6 +13,7 @@ use SocialBulletin\Core\Application\Movement\Command\CreateMovementCommand;
 use SocialBulletin\Core\Application\Movement\Model\Movement;
 use SocialBulletin\Core\Application\Movement\Query\ShowMovementQuery;
 use SocialBulletin\Core\Application\User\Model\User;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -27,6 +28,7 @@ final readonly class CreateMovementController
     /**
      * @param array<string, mixed> $payload
      */
+    #[Trace('[api->req~create-stores-draft~1]')]
     #[JsonApi(MovementTransformer::class, 'movements', status: Response::HTTP_CREATED)]
     #[Route('/api/movements', name: 'api_movements_create', methods: ['POST'])]
     public function __invoke(User $currentUser, #[JsonApiPayload('movements', CreateMovementCommand::class)] array $payload): Movement
