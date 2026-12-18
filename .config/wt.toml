@@ -14,7 +14,8 @@ copy = "wt step copy-ignored --require-include"
 init = "make init"
 
 [pre-remove]
-compose-down = "make down"
+# Each worktree has its own Compose projects, so nothing reuses their volumes or images once it is gone.
+teardown = "make teardown"
 
 [list]
 url = "https://dev.app.social.aleherse.com:{{ ('node-' ~ branch) | hash_port }}"

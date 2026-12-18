@@ -28,13 +28,18 @@ Worktrunk SHALL be configured through `.config/wt.toml`:
 - `copy` SHALL run `wt step copy-ignored --require-include` to copy
   files listed in `.worktreeinclude` into the new worktree.
 - `init` SHALL run `make init` to bring the worktree's stack up.
-- `pre-remove` SHALL run `make down` to tear down the worktree's
-  stack before the worktree is deleted.
+- `pre-remove` SHALL run `make teardown` before the worktree is deleted:
+  it removes the worktree's containers, volumes and locally built images,
+  for the development stack, the gate's and the tools' alike.
+  Each worktree has its own Compose projects, so nothing reuses them once it is gone,
+  and `make down` alone would leave several GB behind per worktree.
 - `list` SHALL expose each worktree's URL using its hashed HTTP port.
 
 `.worktreeinclude` SHALL list generated, git-ignored paths a new
 worktree cannot produce on its own (e.g. TLS certificates, signing
-keys, or other generated secrets).
+keys, or other generated secrets),
+or can produce only slowly when an existing copy is as good
+(e.g. the places `make map-data` builds from OpenStreetMap).
 
 `make init` SHALL be the single entrypoint Worktrunk calls to
 prepare a new worktree end to end (environment setup, dependency
@@ -58,4 +63,4 @@ install, database).
 - A new published port needs a variable in `docker-compose.yml`, `.env.dist`
   and `.config/wt.toml`;
   `.worktreeinclude` needs updating whenever a new generated/ignored path
-  is introduced that worktrees cannot regenerate.
+  is introduced that worktrees cannot regenerate, or can regenerate only slowly.
