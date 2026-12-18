@@ -1,6 +1,6 @@
 # ADR-0026: Explore Asynchronous Commands When One Outlives A Request
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-11-09
 
 ## Context
