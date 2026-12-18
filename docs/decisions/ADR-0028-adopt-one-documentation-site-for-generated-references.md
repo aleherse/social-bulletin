@@ -18,7 +18,8 @@ and its ADR would have to decide them again.
 and this ADR SHALL be the only place that decides how it is laid out and built.
 The ADR choosing a document's format and renderer SHALL only name the path it is served at.
 
-- Sources SHALL be committed under `apps/docs/sources/`.
+- Sources SHALL be committed under `apps/docs/sources/`,
+  in one folder per document named after its path: `sources/<name>/` holds every source file of `/<name>/`.
   The rendered site SHALL be built into `apps/docs/dist/`, which is not committed,
   and served by nginx at `DEV_DOCS_URL` (ADR-0000).
 - Each document SHALL own one stable top-level path, `/<name>/`,

@@ -5,7 +5,7 @@
 **WHEN** a change adds, removes or renames an app, container, queue, database, data store or external system,
 or changes how two of them talk (protocol or direction)
 
-**THEN** update `apps/docs/sources/c4_model.dsl` in the same change —
+**THEN** update `apps/docs/sources/architecture/c4_model.dsl` in the same change —
 each element with a description and a technology, each relationship with its protocol —
 and run `make docs-c4-validate` (ADR-0027)
 

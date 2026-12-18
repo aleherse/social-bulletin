@@ -12,8 +12,8 @@ const apiUrl = process.env.API_URL ?? 'https://dev.api.social.aleherse.com';
 const scalarBrowser = join('node_modules', '@scalar', 'api-reference', 'dist', 'browser');
 const asyncApiComponent = join('node_modules', '@asyncapi', 'react-component');
 
-const openApi = JSON.parse(await readFile('sources/openapi.json', 'utf8')).info;
-const asyncApi = JSON.parse(await readFile('sources/asyncapi.json', 'utf8')).info;
+const openApi = JSON.parse(await readFile('sources/api/openapi.json', 'utf8')).info;
+const asyncApi = JSON.parse(await readFile('sources/event/asyncapi.json', 'utf8')).info;
 
 await rm('dist', { recursive: true, force: true });
 await mkdir('dist/api', { recursive: true });
@@ -24,7 +24,7 @@ await cp(scalarBrowser, 'dist/api/scalar', {
   recursive: true,
   filter: (source) => !source.endsWith('.map'),
 });
-await cp('sources/openapi.json', 'dist/api/openapi.json');
+await cp('sources/api/openapi.json', 'dist/api/openapi.json');
 
 // Scalar loads Inter and JetBrains Mono from fonts.scalar.com unless told not to; the page uses system fonts instead.
 const configuration = {
@@ -60,7 +60,7 @@ await writeFile(
 
 await cp(join(asyncApiComponent, 'browser', 'standalone', 'index.js'), 'dist/event/standalone.js');
 await cp(join(asyncApiComponent, 'styles', 'default.min.css'), 'dist/event/default.min.css');
-await cp('sources/asyncapi.json', 'dist/event/asyncapi.json');
+await cp('sources/event/asyncapi.json', 'dist/event/asyncapi.json');
 
 await writeFile(
   'dist/event/index.html',
@@ -105,7 +105,7 @@ const sqlImporterStubs = {
 const schemaPage = await readFile('database/index.html', 'utf8');
 const schemaPlaceholder = 'window.SCHEMA_DBML = null;';
 if (!schemaPage.includes(schemaPlaceholder)) throw new Error(`database/index.html lost its "${schemaPlaceholder}" placeholder`);
-const schemaSource = JSON.stringify(await readFile('sources/schema.dbml', 'utf8')).replaceAll('<', '\\u003c');
+const schemaSource = JSON.stringify(await readFile('sources/database/schema.dbml', 'utf8')).replaceAll('<', '\\u003c');
 await writeFile('dist/database/index.html', schemaPage.replace(schemaPlaceholder, () => `window.SCHEMA_DBML = ${schemaSource};`));
 await build({
   stdin: { contents: "export { Parser } from '@dbml/core';", resolveDir: '.', loader: 'js' },
@@ -135,13 +135,13 @@ const documents = [
     href: './database/',
     name: 'Database',
     title: 'DBML schema',
-    description: 'Every table, column, index, check and relationship of the bulletin schema, with ER diagrams, from apps/docs/sources/schema.dbml.',
+    description: 'Every table, column, index, check and relationship of the bulletin schema, with ER diagrams, from apps/docs/sources/database/schema.dbml.',
   },
   {
     href: './architecture/',
     name: 'Architecture',
     title: 'C4 model',
-    description: 'System context, containers and the API components, from apps/docs/sources/c4_model.dsl.',
+    description: 'System context, containers and the API components, from apps/docs/sources/architecture/c4_model.dsl.',
   },
 ];
 

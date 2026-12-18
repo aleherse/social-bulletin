@@ -19,7 +19,7 @@ while `sql2dbml` reads `pg_dump` output and keeps expression indexes, named chec
 
 ## Decision
 
-The schema reference SHALL be one DBML document, `apps/docs/sources/schema.dbml`,
+The schema reference SHALL be one DBML document, `apps/docs/sources/database/schema.dbml`,
 generated from the migrated database and never edited by hand.
 
 - `make schema` SHALL generate it from the development database, after `make db` has applied the migrations:

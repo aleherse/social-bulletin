@@ -13,7 +13,7 @@ and render on the local documentation site without a paid service.
 
 ## Decision
 
-The C4 model SHALL be one Structurizr DSL workspace, `apps/docs/sources/c4_model.dsl`.
+The C4 model SHALL be one Structurizr DSL workspace, `apps/docs/sources/architecture/c4_model.dsl`.
 
 - It SHALL hold the people who use the system, the system itself, the external systems it depends on,
   its containers, and the components of each container whose internal structure matters.

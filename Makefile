@@ -33,7 +33,7 @@ SCHEMA_DUMP := { \
 		--no-owner --no-privileges --exclude-table=bulletin.doctrine_migration_versions' \
 	| $(COMPOSE) run --rm --no-deps -T --workdir /app/apps/docs node npx --no-install sql2dbml --postgres /dev/stdin; }
 STRUCTURIZR := $(COMPOSE) run --rm --no-deps -T structurizr
-C4_MODEL := /app/apps/docs/sources/c4_model.dsl
+C4_MODEL := /app/apps/docs/sources/architecture/c4_model.dsl
 
 # $(call in_order,<make command>,<targets>): one sub-make per target, one
 # after the other, stopping at the first failure. Prerequisite lists only
@@ -136,22 +136,22 @@ console: ## Run a Symfony console command, e.g. `make console cmd="cache:clear"`
 	$(COMPOSE) exec --workdir /app/apps/api php php bin/console $(cmd)
 
 .PHONY: openapi
-openapi: ## Regenerate apps/docs/sources/openapi.json, the OpenAPI document of the API
-	$(OPENAPI_DUMP) > apps/docs/sources/openapi.json.tmp && mv apps/docs/sources/openapi.json.tmp apps/docs/sources/openapi.json
+openapi: ## Regenerate apps/docs/sources/api/openapi.json, the OpenAPI document of the API
+	$(OPENAPI_DUMP) > apps/docs/sources/api/openapi.json.tmp && mv apps/docs/sources/api/openapi.json.tmp apps/docs/sources/api/openapi.json
 
 .PHONY: asyncapi
-asyncapi: ## Regenerate apps/docs/sources/asyncapi.json, the AsyncAPI document of the realtime notifications
-	$(ASYNCAPI_DUMP) > apps/docs/sources/asyncapi.json.tmp && mv apps/docs/sources/asyncapi.json.tmp apps/docs/sources/asyncapi.json
+asyncapi: ## Regenerate apps/docs/sources/event/asyncapi.json, the AsyncAPI document of the realtime notifications
+	$(ASYNCAPI_DUMP) > apps/docs/sources/event/asyncapi.json.tmp && mv apps/docs/sources/event/asyncapi.json.tmp apps/docs/sources/event/asyncapi.json
 
 .PHONY: schema
-schema: ## Regenerate apps/docs/sources/schema.dbml, the DBML document of the development database's schema (run `make db` first to apply new migrations)
+schema: ## Regenerate apps/docs/sources/database/schema.dbml, the DBML document of the development database's schema (run `make db` first to apply new migrations)
 	@$(COMPOSE) up --detach --wait postgres
-	@$(SCHEMA_DUMP) > apps/docs/sources/schema.dbml.tmp && grep -q '^Table ' apps/docs/sources/schema.dbml.tmp \
-		&& mv apps/docs/sources/schema.dbml.tmp apps/docs/sources/schema.dbml \
-		|| { rm -f apps/docs/sources/schema.dbml.tmp; echo "make schema: the dump produced no tables"; exit 1; }
+	@$(SCHEMA_DUMP) > apps/docs/sources/database/schema.dbml.tmp && grep -q '^Table ' apps/docs/sources/database/schema.dbml.tmp \
+		&& mv apps/docs/sources/database/schema.dbml.tmp apps/docs/sources/database/schema.dbml \
+		|| { rm -f apps/docs/sources/database/schema.dbml.tmp; echo "make schema: the dump produced no tables"; exit 1; }
 
 .PHONY: docs-lint
-docs-lint: ## Validate apps/docs/sources/openapi.json with Redocly, asyncapi.json with the AsyncAPI CLI and schema.dbml with @dbml/core (whole project only: it judges the documents)
+docs-lint: ## Validate apps/docs/sources/api/openapi.json with Redocly, asyncapi.json with the AsyncAPI CLI and schema.dbml with @dbml/core (whole project only: it judges the documents)
 	$(RUN_NODE) npm run lint --prefix /app/apps/docs
 
 .PHONY: docs-build
@@ -160,25 +160,25 @@ docs-build: ## Render the docs landing page, openapi.json (Scalar, /api/), async
 	+@$(MAKE) docs-c4-export
 
 .PHONY: docs-c4-validate
-docs-c4-validate: ## Validate apps/docs/sources/c4_model.dsl, the C4 model (whole project only: it judges the model)
+docs-c4-validate: ## Validate apps/docs/sources/architecture/c4_model.dsl, the C4 model (whole project only: it judges the model)
 	$(STRUCTURIZR) validate -workspace $(C4_MODEL)
 
 .PHONY: docs-c4-export
-docs-c4-export: ## Render apps/docs/sources/c4_model.dsl as the static Structurizr site at apps/docs/dist/architecture (after docs-build's page build, which empties dist)
+docs-c4-export: ## Render apps/docs/sources/architecture/c4_model.dsl as the static Structurizr site at apps/docs/dist/architecture (after docs-build's page build, which empties dist)
 	$(STRUCTURIZR) export -workspace $(C4_MODEL) -format static -output /app/apps/docs/dist/architecture
 
 .PHONY: openapi-check
-openapi-check: ## Check apps/docs/sources/openapi.json matches the routes (whole project only: it judges the generated document)
-	@$(OPENAPI_DUMP) | diff -u apps/docs/sources/openapi.json - || { echo "apps/docs/sources/openapi.json is stale: run 'make openapi' and commit it"; exit 1; }
+openapi-check: ## Check apps/docs/sources/api/openapi.json matches the routes (whole project only: it judges the generated document)
+	@$(OPENAPI_DUMP) | diff -u apps/docs/sources/api/openapi.json - || { echo "apps/docs/sources/api/openapi.json is stale: run 'make openapi' and commit it"; exit 1; }
 
 .PHONY: schema-check
-schema-check: ## Check apps/docs/sources/schema.dbml matches the migrated development database (needs `make db`; the gate runs it after its own)
+schema-check: ## Check apps/docs/sources/database/schema.dbml matches the migrated development database (needs `make db`; the gate runs it after its own)
 	@$(COMPOSE) up --detach --wait postgres
-	@$(SCHEMA_DUMP) | diff -u apps/docs/sources/schema.dbml - || { echo "apps/docs/sources/schema.dbml has drifted from the database: run 'make db', then 'make schema' and commit it"; exit 1; }
+	@$(SCHEMA_DUMP) | diff -u apps/docs/sources/database/schema.dbml - || { echo "apps/docs/sources/database/schema.dbml has drifted from the database: run 'make db', then 'make schema' and commit it"; exit 1; }
 
 .PHONY: asyncapi-check
-asyncapi-check: ## Check apps/docs/sources/asyncapi.json matches the notifications (whole project only: it judges the generated document)
-	@$(ASYNCAPI_DUMP) | diff -u apps/docs/sources/asyncapi.json - || { echo "apps/docs/sources/asyncapi.json is stale: run 'make asyncapi' and commit it"; exit 1; }
+asyncapi-check: ## Check apps/docs/sources/event/asyncapi.json matches the notifications (whole project only: it judges the generated document)
+	@$(ASYNCAPI_DUMP) | diff -u apps/docs/sources/event/asyncapi.json - || { echo "apps/docs/sources/event/asyncapi.json is stale: run 'make asyncapi' and commit it"; exit 1; }
 
 .PHONY: shell
 shell: ## Open an interactive shell in the PHP container (or another via `make shell service=node`)

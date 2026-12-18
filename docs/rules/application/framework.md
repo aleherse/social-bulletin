@@ -149,7 +149,7 @@ leaves alone. Never build `new JsonResponse([...])` for a resource.
 resource object, and `409` when `data.type` is not `<type>` or `data.id` contradicts the `{id}` in the path. The
 controller then passes `$payload` to `<Command>::fromPayload()` (`application-framework-0002`) as before; no controller
 unwraps `data` itself. The command named on the attribute is also what documents the request: `JsonApiRouteDescriber`
-lists its public properties, bar `id` and `authorId`, as the `attributes` in `apps/docs/sources/openapi.json`.
+lists its public properties, bar `id` and `authorId`, as the `attributes` in `apps/docs/sources/api/openapi.json`.
 
 **Example:**
 
@@ -163,7 +163,7 @@ lists its public properties, bar `id` and `authorId`, as the `attributes` in `ap
 
 **WHEN** a route, command, transformer or the session behaviour changes under `apps/api`
 
-**THEN** run `make openapi` and commit `apps/docs/sources/openapi.json`; `make openapi-check` fails the gate otherwise
+**THEN** run `make openapi` and commit `apps/docs/sources/api/openapi.json`; `make openapi-check` fails the gate otherwise
 (ADR-0023). Document the route from its attributes (`application-framework-0006`, `application-framework-0007`),
 never with a hand-written schema. Only what attributes cannot express goes in
 `apps/api/config/packages/nelmio_api_doc.yaml` — security, `Set-Cookie` headers, non-default statuses, public routes —
@@ -173,7 +173,7 @@ and `tests/Integration/Http/OpenApiDocumentTest.php` asserts it (`test-integrati
 
 | Wrong                                                  | Right                                                              |
 |--------------------------------------------------------|--------------------------------------------------------------------|
-| Edit `apps/docs/sources/openapi.json` by hand                  | `make openapi`                                                     |
+| Edit `apps/docs/sources/api/openapi.json` by hand                  | `make openapi`                                                     |
 | A `components.schemas` entry copying `CreateMovementCommand` | `#[JsonApiPayload('movements', CreateMovementCommand::class)]` |
 | `/api/logout` left with the global `cookieAuth` security | `paths./api/logout.post.security: []` and its `204` in `nelmio_api_doc.yaml` |
 
@@ -199,7 +199,7 @@ validates the shape itself and throws its `DomainError` naming the field, never 
 
 **WHEN** a notification under `Application/<Aggregate>/Event/` or the realtime ticket (`App\Realtime\TicketIssuer`) changes
 
-**THEN** run `make asyncapi` and commit `apps/docs/sources/asyncapi.json`; `make asyncapi-check` fails the gate otherwise
+**THEN** run `make asyncapi` and commit `apps/docs/sources/event/asyncapi.json`; `make asyncapi-check` fails the gate otherwise
 (ADR-0025). `App\Realtime\AsyncApi\NotificationDescriber` derives each notification's channel, payload and enum
 values from its class — `channelFor()`, the constructor types, the keys of `payload()` — and only prose goes in
 `apps/api/config/asyncapi.yaml`, where a new notification is also listed. Never retype a derived fact there or edit
@@ -209,7 +209,7 @@ the JSON by hand.
 
 | Wrong                                                           | Right                                              |
 |-----------------------------------------------------------------|----------------------------------------------------|
-| Edit `apps/docs/sources/asyncapi.json` by hand                          | `make asyncapi`                                    |
+| Edit `apps/docs/sources/event/asyncapi.json` by hand                          | `make asyncapi`                                    |
 | `address: /users/{userId}/movements` typed in the yaml          | `MovementChanged::channelFor('{userId}')`, derived |
 | "valid for 60 seconds" in a description                         | `%ticket_lifetime%`, filled from `TicketIssuer`    |
 | A new notification missing from `notifications:` in the yaml    | listed there; `AsyncApiDocumentTest` fails if not  |

@@ -90,23 +90,23 @@ make web-e2e PATHS=apps/web/e2e/session.spec.ts
 
 Each linter also runs on its own (`make php-stan FILES=...`, `make web-eslint FILES=...`).
 Deptrac, `tsc -b`, knip, the infrastructure typecheck, `openapi-check` and `asyncapi-check`
-(`apps/docs/sources/openapi.json` must match the routes and `apps/docs/sources/asyncapi.json` the realtime notifications;
+(`apps/docs/sources/api/openapi.json` must match the routes and `apps/docs/sources/event/asyncapi.json` the realtime notifications;
 `make openapi` and `make asyncapi` regenerate them)
 accept no file argument and run whole.
 `make schema-check` needs a migrated database, so `make ci` runs it with the suites:
-`apps/docs/sources/schema.dbml` must match what the migrations built, and `make db` then `make schema` regenerate it (ADR-0029).
+`apps/docs/sources/database/schema.dbml` must match what the migrations built, and `make db` then `make schema` regenerate it (ADR-0029).
 `make docs-lint` validates the OpenAPI document with Redocly, the AsyncAPI document with the AsyncAPI CLI and the DBML schema with `@dbml/core`,
 and `make docs-build` renders the first with Scalar to `apps/docs/dist/api/index.html`, with a request console that sends to `API_URL`
 (default `https://dev.api.social.aleherse.com`; sign in first, the session is a cookie),
 the second to `apps/docs/dist/event/index.html`,
 the DBML schema browser to `apps/docs/dist/database/` (see below),
-the C4 model in `apps/docs/sources/c4_model.dsl` to `apps/docs/dist/architecture/` with Structurizr (ADR-0027),
+the C4 model in `apps/docs/sources/architecture/c4_model.dsl` to `apps/docs/dist/architecture/` with Structurizr (ADR-0027),
 and a landing page linking all four to `apps/docs/dist/index.html`.
 `make docs-c4-validate` validates that model on its own;
 a change that adds or removes an app, a data store or an external system updates it (`documentation-architecture-0001`).
 
 The schema browser at `/database/` is one static page, `apps/docs/database/index.html`,
-into which `make docs-build` writes `apps/docs/sources/schema.dbml`; it parses it in the browser (ADR-0029).
+into which `make docs-build` writes `apps/docs/sources/database/schema.dbml`; it parses it in the browser (ADR-0029).
 Open it on the documentation site, straight from `apps/docs/dist/database/index.html`,
 or through any static server, e.g. `npx serve apps/docs/dist`;
 after `make schema`, run `make docs-build` again to show the new schema.

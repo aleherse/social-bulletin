@@ -12,7 +12,7 @@ and that lets a developer try requests, including the cookie session.
 
 The OpenAPI document SHALL be generated from the routes and rendered by Scalar.
 
-- `make openapi` dumps the document with `nelmio/api-doc-bundle` into `apps/docs/sources/openapi.json`, which is committed.
+- `make openapi` dumps the document with `nelmio/api-doc-bundle` into `apps/docs/sources/api/openapi.json`, which is committed.
   `make openapi-check` fails the merge gate when the file differs from the routes.
 - `JsonApiRouteDescriber` derives each response from `#[JsonApi]` and each request body from the command named in `#[JsonApiPayload]`.
   No request DTO or hand-written schema repeats the fields.

@@ -9,7 +9,7 @@ Read this before making changes; the README covers human onboarding.
 |------------------|------------------------------------------------------|
 | `apps/api`       | Symfony HTTP application                             |
 | `apps/web`       | React + Vite frontend (Feature-Sliced Design)        |
-| `apps/docs`      | Documentation site; `sources/` holds the documents it renders |
+| `apps/docs`      | Documentation site; `sources/<name>/` holds the sources of each document |
 | `packages/core`  | Framework-free PHP domain and application logic      |
 | `infrastructure` | AWS CDK apps: `app` (`live` and `preview`) and the shared `platform` |
 | `docker`         | Container images, nginx config, generated certs      |
@@ -26,7 +26,7 @@ Read this before making changes; the README covers human onboarding.
 - `docs/decisions/` holds ADRs; `ADR-0000` defines project constants (hostnames, namespaces, database schema).
   Consult relevant ADRs before structural changes,
   and propose a new ADR instead of silently diverging from one.
-- Read `apps/docs/sources/c4_model.dsl` for the system's structure before structural changes.
+- Read `apps/docs/sources/architecture/c4_model.dsl` for the system's structure before structural changes.
 
 ## Coding Rules
 
