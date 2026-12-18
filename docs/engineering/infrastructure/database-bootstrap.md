@@ -29,7 +29,7 @@ The cluster wakes from a pause in about 15 seconds.
 make db-tunnel
 ```
 
-It runs `scripts/db-tunnel.sh`, which listens on `localhost:15432` (`DB_TUNNEL_PORT` changes it, `DB_TUNNEL_PROFILE` picks the AWS profile).
+It runs `scripts/db-tunnel/db-tunnel.sh`, which listens on `localhost:15432` (`DB_TUNNEL_PORT` changes it, `DB_TUNNEL_PROFILE` picks the AWS profile).
 Leave that running, and in another terminal connect to `localhost:15432` instead of the cluster host:
 
 ```bash
