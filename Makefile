@@ -182,9 +182,25 @@ asyncapi-check: ## Check apps/docs/sources/event/asyncapi.json matches the notif
 
 ## --- Requirements (docs/specs) ----------------------------------------------
 
+# OpenFastTrace has no exclude option: it scans every listed path recursively,
+# so list only sources and tests, never vendor/, node_modules/, build output or
+# the generated openapi.json and asyncapi.json.
+OFT := $(COMPOSE) --profile tools run --rm --no-deps -T oft
+OFT_INPUTS := docs/specs \
+	apps/api/src packages/core/src apps/api/config/asyncapi.yaml \
+	packages/core/spec apps/api/tests apps/api/features \
+	apps/web/src apps/web/e2e
+
 .PHONY: req-lint
 req-lint: ## Check the wording of docs/specs/reqs against EARS and BCP 14 with scripts/req-lint
 	$(RUN_PHP) php scripts/req-lint/req-lint.php docs/specs/reqs
+
+.PHONY: req-trace
+req-trace: ## Trace docs/specs to the code and tests with OpenFastTrace; writes var/oft/trace.html and fails unless the trace is clean
+	@mkdir -p var/oft
+	@$(OFT) trace --output-format html --output-file var/oft/trace.html $(OFT_INPUTS) || true
+	@echo "HTML report: var/oft/trace.html"
+	@$(OFT) trace --color-scheme black_and_white $(OFT_INPUTS)
 
 .PHONY: shell
 shell: ## Open an interactive shell in the PHP container (or another via `make shell service=node`)
