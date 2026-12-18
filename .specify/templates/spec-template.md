@@ -5,11 +5,6 @@
 **Created**: [DATE]
 
 **Status**: Draft
-<!--
-  Allowed values (set by hand, nothing automates it):
-  Draft | In Progress | Implemented | Superseded by NNN-name | Abandoned
-  Only the feature named under "Active feature" in AGENTS.md is read by agents.
--->
 
 **Input**: User description: "$ARGUMENTS"
 
@@ -26,12 +21,6 @@
   - Tested independently
   - Deployed independently
   - Demonstrated to users independently
-
-  Constitution Principle I: acceptance scenarios are the source material for
-  test tasks. Write each one so it states observable behaviour a test can
-  assert — concrete inputs and a concrete outcome, not "works correctly".
-  Every user story here becomes at least one end-to-end journey later, so
-  describe the journey as a user actually walks it.
 -->
 
 ### User Story 1 - [Brief Title] (Priority: P1)
