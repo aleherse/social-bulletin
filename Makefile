@@ -267,11 +267,11 @@ infra-tsc: ## Type-check the AWS CDK infrastructure app (whole project only)
 	$(COMPOSE) run --rm --no-deps --workdir /app/infrastructure/app node npm run typecheck
 	$(COMPOSE) run --rm --no-deps --workdir /app/infrastructure/platform node npm run typecheck
 
-# Host-side by design, unlike every other target: see scripts/db-tunnel.sh.
+# Host-side by design, unlike every other target: see scripts/db-tunnel/db-tunnel.sh.
 # DB_TUNNEL_PROFILE and DB_TUNNEL_PORT reach the script through the environment.
 .PHONY: db-tunnel
 db-tunnel: ## Tunnel localhost:15432 to the shared platform database through the NAT instance (host-side: needs the AWS CLI and Session Manager plugin; DB_TUNNEL_PROFILE=deployer, DB_TUNNEL_PORT=15432)
-	@scripts/db-tunnel.sh
+	@scripts/db-tunnel/db-tunnel.sh
 
 .PHONY: tests
 tests: ## Run the five test suites against the development stack
