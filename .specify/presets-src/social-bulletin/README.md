@@ -11,7 +11,8 @@ It changes as little as it can, so upstream improvements keep arriving:
 | Contribution        | Strategy          | What it adds                                                          |
 |---------------------|-------------------|-----------------------------------------------------------------------|
 | `plan-template`     | replace-section   | Constitution Check: gates from the constitution, Layers-touched table |
-| `speckit.specify`   | append            | allowed spec statuses; acceptance scenarios a test can assert         |
+| `speckit.plan`      | append            | stops when the installed preset is missing or stale                   |
+| `speckit.specify`   | append            | feature branch first; allowed spec statuses; testable scenarios       |
 | `speckit.tasks`     | append            | test tasks mandatory and first; overrides upstream's optional tests   |
 | `speckit.implement` | append            | tests seen failing first; comment discipline                          |
 | `speckit.analyze`   | append            | test-coverage pass, severity escalations, coverage-by-layer table     |
@@ -26,6 +27,7 @@ Never edit `.specify/templates/` or `.claude/skills/speckit-*` by hand: the next
 which git ignores; Spec Kit reads the plan template from there at run time.
 `/speckit-plan` stops and asks for `make speckit` when that copy is missing or its `version` is behind this one's.
 Spec Kit itself runs in the `speckit` tools container, pinned in `docker/speckit/Dockerfile`: nothing to install on the host.
+No Spec Kit extension is installed (ADR-0031): branches come from Worktrunk, commits from the `commit-changes` skill.
 
 ## Changing the preset
 
