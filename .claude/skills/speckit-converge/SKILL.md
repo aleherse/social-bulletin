@@ -1,15 +1,18 @@
 ---
-name: "speckit-converge"
-description: "Assess the current codebase against the feature's spec, plan, and tasks, then append any remaining unbuilt work as new tasks to tasks.md so implement can complete it."
-compatibility: "Requires spec-kit project structure with .specify/ directory"
+name: speckit-converge
+description: Assess the current codebase against the feature's spec, plan, and tasks,
+  then append any remaining unbuilt work as new tasks to tasks.md so implement can
+  complete it.
+compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
-  author: "github-spec-kit"
-  source: "templates/commands/converge.md"
-  version: "1.5.1"
+  author: github-spec-kit
+  source: preset:social-bulletin
+  version: 1.3.0
 user-invocable: true
 disable-model-invocation: false
 ---
 
+# Speckit Converge Skill
 
 ## User Input
 
@@ -284,3 +287,28 @@ After producing the result, check if `.specify/extensions.yml` exists in the pro
     After emitting the block above you MUST actually invoke the hook and wait for it to finish before continuing. Run it the same way you would run the command yourself in this agent/session (the invocation may differ from the literal `{command}` id shown above, e.g. a skills-mode agent runs it as `/skill:speckit-...` or `$speckit-...`). Emitting the block alone does not run the hook.
 
 - If no hooks are registered or `.specify/extensions.yml` does not exist, skip silently
+
+
+## Project rules: tests in convergence tasks (Constitution Principles I and II)
+
+These rules extend steps 4 and 7 above. They never relax an upstream check.
+
+### Assessing test coverage (step 4)
+
+Principle I makes tests first-class, so behaviour without a test is not converged.
+For each layer the plan's **Layers touched** table marks as touched,
+check that the feature's behaviour in that layer is proven in the tool and location the constitution's Principle II table gives for it.
+
+- Behaviour with no test in its layer's tool is a `missing` finding, sourced `Constitution I`.
+- A user story whose happy path has no Playwright journey is a `missing` finding, sourced to the story (e.g. `US2`).
+- A case proven in a tool above the lowest one that can prove it, as well as in that lower tool,
+  is a `contradicts` finding, sourced `Constitution II`: the fix removes the higher-layer test, it never adds one.
+- A green suite is not evidence: check that a test exercises the new code, not that the suite passes.
+
+### Writing convergence tasks (step 7)
+
+- For every finding that needs new or changed behaviour, emit the test task first and its implementation task right after it,
+  so `/speckit-implement` writes the test and observes it failing before the code exists.
+- Name the tool and the path in every test task, e.g.
+  `- [ ] T043 Add a PHPSpec example in packages/core/spec/Domain/Movement/MovementSpec.php proving a proposed movement cannot be submitted again per FR-004 (missing)`.
+- Put each case in the lowest layer that can prove it; never add a higher-layer test for a case a lower layer already proves.

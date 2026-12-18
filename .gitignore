@@ -49,3 +49,6 @@ playwright-report/
 
 # Generated map data (ADR-0024)
 docker/map/places/
+
+# Spec Kit's installed copy of .specify/presets-src, made by `make speckit` (part of `make init`)
+.specify/presets/

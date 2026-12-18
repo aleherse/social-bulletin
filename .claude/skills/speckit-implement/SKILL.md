@@ -1,16 +1,18 @@
 ---
-name: "speckit-implement"
-description: "Execute the implementation plan by processing and executing all tasks defined in tasks.md"
+name: speckit-implement
+description: Execute the implementation plan by processing and executing all tasks
+  defined in tasks.md
 argument-hint: "Optional implementation guidance or task filter"
-compatibility: "Requires spec-kit project structure with .specify/ directory"
+compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
-  author: "github-spec-kit"
-  source: "templates/commands/implement.md"
-  version: "1.5.1"
+  author: github-spec-kit
+  source: preset:social-bulletin
+  version: 1.3.0
 user-invocable: true
 disable-model-invocation: false
 ---
 
+# Speckit Implement Skill
 
 ## User Input
 
@@ -228,3 +230,16 @@ Report final status with summary of completed work.
 - [ ] Implementation validated against specification, plan, and test coverage
 - [ ] Extension hooks dispatched or skipped according to the rules in Mandatory Post-Execution Hooks above
 - [ ] Completion reported to user with summary of completed work
+
+
+## Project rules (Constitution Principles I and V)
+
+These rules extend the steps above.
+
+- **Tests first, seen failing**: every test task is mandatory.
+  Write it, run it, and see it fail for the expected reason before starting the implementation task it covers.
+  A test that passes before the code exists proves nothing: fix the test.
+- **Comments are exceptional**: make the code self-explanatory through naming and structure,
+  and write a comment only when it carries what the code cannot — a why, an external constraint, a deliberate deviation.
+  Do not narrate readable code, and do not commit commented-out code.
+  Machine-read annotations (PHPDoc/PHPStan types, `@throws`, reasoned suppressions, `#[Trace]` attributes) are exempt.

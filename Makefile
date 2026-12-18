@@ -71,7 +71,7 @@ help: ## List supported targets and their purpose
 
 .PHONY: init
 init: ## Initialise (or update) everything from scratch; safe to re-run
-	+@$(call in_order,$(MAKE),env images deps web-build docs-build map-data up db hooks setup-claude)
+	+@$(call in_order,$(MAKE),env images deps web-build docs-build map-data up db hooks setup-claude speckit)
 
 .PHONY: env
 env: ## Create .env and docker-compose.override.yml from their .dist templates when missing
@@ -414,3 +414,10 @@ setup-claude: ## Create Claude Code links (.claude/skills/*, CLAUDE.md) if missi
 		[ -e ".claude/skills/$$name" ] || { ln -sfn "../../.agents/skills/$$name" ".claude/skills/$$name" && echo "Linked skill: $$name"; }; \
 	done
 	@[ -e CLAUDE.md ] || { ln -sfn AGENTS.md CLAUDE.md && echo "Linked: CLAUDE.md -> AGENTS.md"; }
+
+SPECKIT := $(COMPOSE) --profile tools run --rm --no-deps -T speckit
+
+.PHONY: speckit
+speckit: ## Install the Spec Kit preset from .specify/presets-src; Spec Kit reads its templates from the installed copy
+	@$(SPECKIT) preset remove social-bulletin >/dev/null 2>&1 || true
+	@$(SPECKIT) preset add --dev .specify/presets-src/social-bulletin

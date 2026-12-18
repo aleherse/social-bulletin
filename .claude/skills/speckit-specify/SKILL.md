@@ -1,16 +1,18 @@
 ---
-name: "speckit-specify"
-description: "Create or update the feature specification from a natural language feature description."
+name: speckit-specify
+description: Create or update the feature specification from a natural language feature
+  description.
 argument-hint: "Describe the feature you want to specify"
-compatibility: "Requires spec-kit project structure with .specify/ directory"
+compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
-  author: "github-spec-kit"
-  source: "templates/commands/specify.md"
-  version: "1.5.1"
+  author: github-spec-kit
+  source: preset:social-bulletin
+  version: 1.3.0
 user-invocable: true
 disable-model-invocation: false
 ---
 
+# Speckit Specify Skill
 
 ## User Input
 
@@ -347,3 +349,23 @@ Success criteria must be:
 - [ ] Specification written to `SPEC_FILE` and validated against quality checklist
 - [ ] Extension hooks dispatched or skipped according to the rules in Mandatory Post-Execution Hooks above
 - [ ] Completion reported to user with feature directory, spec file path, and checklist results
+
+
+## Project rules: writing the specification
+
+These rules extend the steps above.
+
+- Right below the `**Status**:` line, write this comment, so whoever edits the spec later knows the allowed values:
+
+  ```markdown
+  <!--
+    Allowed values (set by hand, nothing automates it):
+    Draft | In Progress | Implemented | Superseded by NNN-name | Abandoned
+    Only the feature named under "Active feature" in AGENTS.md is read by agents.
+  -->
+  ```
+
+- Acceptance scenarios are the source material for test tasks (Constitution Principle I).
+  Write each one so a test can assert it: a concrete input and a concrete, observable outcome, never "works correctly".
+- Every user story becomes at least one end-to-end journey later (Principle II),
+  so describe each story's happy path as a user actually walks it.

@@ -1,16 +1,18 @@
 ---
-name: "speckit-plan"
-description: "Execute the implementation planning workflow using the plan template to generate design artifacts."
+name: speckit-plan
+description: Execute the implementation planning workflow using the plan template
+  to generate design artifacts.
 argument-hint: "Optional guidance for the planning phase"
-compatibility: "Requires spec-kit project structure with .specify/ directory"
+compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
-  author: "github-spec-kit"
-  source: "templates/commands/plan.md"
-  version: "1.5.1"
+  author: github-spec-kit
+  source: preset:social-bulletin
+  version: 1.3.0
 user-invocable: true
 disable-model-invocation: false
 ---
 
+# Speckit Plan Skill
 
 ## User Input
 
@@ -168,3 +170,11 @@ Command ends after Phase 1 design. Report branch, IMPL_PLAN path, and generated 
 - [ ] Plan workflow executed and design artifacts generated
 - [ ] Extension hooks dispatched or skipped according to the rules in Mandatory Post-Execution Hooks above
 - [ ] Completion reported to user with branch, plan path, and generated artifacts
+
+
+## Project rules: the installed preset
+
+Before anything else, check that this project's Spec Kit preset is installed and current:
+`.specify/presets/social-bulletin/preset.yml` must exist and carry the same `version` as `.specify/presets-src/social-bulletin/preset.yml`.
+If it is missing or older, stop and ask the user to run `make speckit`:
+without it, the template this command loads is Spec Kit's upstream one, which lacks this project's test rules.
