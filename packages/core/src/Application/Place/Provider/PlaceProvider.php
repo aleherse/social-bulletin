@@ -7,6 +7,7 @@ namespace SocialBulletin\Core\Application\Place\Provider;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Query\QueryBuilder;
 use SocialBulletin\Core\Application\Place\Model\Place;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use SocialBulletin\Core\Domain\Place\GeoPoint;
 use SocialBulletin\Core\Domain\Place\PlaceLevel;
 
@@ -21,6 +22,7 @@ class PlaceProvider
     ) {
     }
 
+    #[Trace('[impl->req~lookup-answers-no-name~1]')]
     public function nameAt(GeoPoint $point, PlaceLevel $level): Place
     {
         return $this->boundaryAt($point, $level)
@@ -28,6 +30,7 @@ class PlaceProvider
             ?? new Place(null);
     }
 
+    #[Trace('[impl->req~lookup-names-smallest-place-at-rank~1]')]
     private function boundaryAt(GeoPoint $point, PlaceLevel $level): ?Place
     {
         $row = $this->getBoundaryQueryBuilder()
@@ -43,6 +46,7 @@ class PlaceProvider
         return $this->hydrate($row);
     }
 
+    #[Trace('[impl->req~neighbourhood-falls-back-to-nearest-point~1]')]
     private function neighbourhoodNear(GeoPoint $point): ?Place
     {
         $row = $this->getNeighbourhoodQueryBuilder()
@@ -77,6 +81,7 @@ class PlaceProvider
     /**
      * @param array<string, mixed>|false $row
      */
+    #[Trace('[impl->req~lookup-answers-local-name~1]')]
     private function hydrate(array|false $row): ?Place
     {
         return false === $row ? null : new Place((string) $row['name']);

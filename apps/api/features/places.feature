@@ -5,6 +5,8 @@ Feature: Look up a place name
 
   The fixture places come from fixtures/places.geojsonl, loaded into the snapshot by fixtures.feature.
 
+  # [atest->req~lookup-names-smallest-place-at-rank~1]
+  # [atest->req~spanish-land-named-at-national-and-state~1]
   Scenario Outline: A point inside a place at the area's rank is named
     When I send a POST request to "/api/session" with body:
       """
@@ -34,6 +36,7 @@ Feature: Look up a place name
       | Melilla           | 35.2923 | -2.9381 | national     | España               |
       | Melilla           | 35.2923 | -2.9381 | state        | Melilla              |
 
+  # [atest->req~lookup-answers-no-name~1]
   Scenario Outline: A point with no place at the area's rank has no name
     When I send a POST request to "/api/session" with body:
       """
@@ -53,6 +56,7 @@ Feature: Look up a place name
       | Madrid, outside the fixture places          | 40.4168 | -3.7038 | municipality |
       | the North Atlantic                          | 45.0    | -20.0   | national     |
 
+  # [atest->req~lookup-rejects-out-of-range-point~1]
   Scenario: A latitude out of range is refused without echoing it
     When I send a POST request to "/api/session" with body:
       """
@@ -66,6 +70,7 @@ Feature: Look up a place name
     And the JSON at "errors[?source.pointer=='/lat'].detail | [0]" should not be empty
     And the response body should not contain "91.123456"
 
+  # [atest->req~lookup-rejects-out-of-range-point~1]
   Scenario: A longitude out of range is refused without echoing it
     When I send a POST request to "/api/session" with body:
       """
@@ -110,6 +115,7 @@ Feature: Look up a place name
       """
     Then the response status code should be 401
 
+  # [atest->req~lookup-names-smallest-place-at-rank~1]
   Scenario: Where boundaries at one rank overlap, the smallest names the point
     Given the places in "fixtures/places-overlapping.geojsonl" are imported
     When I send a POST request to "/api/session" with body:
@@ -121,3 +127,29 @@ Feature: Look up a place name
       {"data": {"type": "places", "attributes": {"lat": 36.7033, "lon": -4.4366, "area": "municipality"}}}
       """
     Then the JSON at "data.attributes.name" should equal "Málaga"
+
+  # [atest->req~lookup-answers-local-name~1]
+  Scenario: A place keeps its local name whatever language the author asks in
+    Given the request asks for answers in "en-GB"
+    When I send a POST request to "/api/session" with body:
+      """
+      {"data": {"type": "sessions", "attributes": {"email": "author@example.com"}}}
+      """
+    And I send a POST request to "/api/places/lookup" with body:
+      """
+      {"data": {"type": "places", "attributes": {"lat": 36.7033, "lon": -4.4366, "area": "national"}}}
+      """
+    Then the JSON at "data.attributes.name" should equal "España"
+
+  # [atest->req~neighbourhood-falls-back-to-nearest-point~1]
+  Scenario: Without a neighbourhood area, the nearest neighbourhood point within 1000 metres names the point
+    When I send a POST request to "/api/session" with body:
+      """
+      {"data": {"type": "sessions", "attributes": {"email": "author@example.com"}}}
+      """
+    And I send a POST request to "/api/places/lookup" with body:
+      """
+      {"data": {"type": "places", "attributes": {"lat": 36.7455, "lon": -3.88, "area": "neighborhood"}}}
+      """
+    Then the JSON at "data.attributes.name" should equal "Pedregalejo"
+

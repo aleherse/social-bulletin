@@ -27,6 +27,12 @@ final class PlaceContext implements Context
         $this->commandBus->dispatch(ImportPlacesCommand::fromSource($this->featuresPath($file)));
     }
 
+    #[Given('the request asks for answers in :language')]
+    public function theRequestAsksForAnswersIn(string $language): void
+    {
+        $this->apiClient->setHeader('Accept-Language', $language);
+    }
+
     #[Then('the response body should not contain :text')]
     public function theResponseBodyShouldNotContain(string $text): void
     {

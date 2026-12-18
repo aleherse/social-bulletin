@@ -32,6 +32,7 @@ describe('lookUpPlaceName', () => {
     return lookUpPlaceName(point, 'neighborhood', signal);
   }
 
+  // [utest->req~point-sent-only-in-lookup-body~1]
   it('posts the point in the body only, with credentials', async () => {
     fetchMock.mockResolvedValue(jsonResponse(200, placeDocument('Huelin')));
 
@@ -108,6 +109,7 @@ describe('lookUpPlaceName', () => {
     await expect(pending).rejects.toHaveProperty('name', 'AbortError');
   });
 
+  // [utest->req~lookup-failure-explained~1]
   it('gives up and aborts the request after 10 seconds', async () => {
     vi.useFakeTimers();
     let requestSignal: AbortSignal | undefined;

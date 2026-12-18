@@ -19,7 +19,8 @@ export class PositionUnavailable extends Error {
   }
 }
 
-/** Asks the browser for the author's position; only ever called on their explicit request (FR-002). */
+/** Asks the browser for the author's position; only ever called on their explicit request. */
+// [impl->req~position-asked-only-on-request~1]
 export function currentPosition(): Promise<GeoPoint> {
   return new Promise((resolve, reject) => {
     if (!('geolocation' in navigator)) {

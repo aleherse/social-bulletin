@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace spec\SocialBulletin\Core\Domain\Place;
 
 use PhpSpec\ObjectBehavior;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use SocialBulletin\Core\Domain\Place\InvalidPlaceLookup;
 
 final class GeoPointSpec extends ObjectBehavior
@@ -33,7 +34,8 @@ final class GeoPointSpec extends ObjectBehavior
         $this->longitude->shouldBe(180.0);
     }
 
-    // The exact message also proves it carries no coordinate (FR-005).
+    // The exact message also proves it carries no coordinate.
+    #[Trace('[utest->req~lookup-rejects-out-of-range-point~1]')]
     public function it_rejects_a_latitude_out_of_range_without_echoing_it(): void
     {
         $this->beConstructedThrough('fromDegrees', [90.0001, 0.0]);
@@ -43,6 +45,7 @@ final class GeoPointSpec extends ObjectBehavior
         ], 'place.lookup.invalid'))->duringInstantiation();
     }
 
+    #[Trace('[utest->req~lookup-rejects-out-of-range-point~1]')]
     public function it_rejects_a_longitude_out_of_range_without_echoing_it(): void
     {
         $this->beConstructedThrough('fromDegrees', [0.0, -180.5]);

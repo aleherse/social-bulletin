@@ -142,6 +142,7 @@ describe('MovementForm', () => {
     });
   });
 
+  // [utest->req~form-shows-map-for-local-area~1]
   it('shows the map only once a non-international area is chosen', async () => {
     renderForm();
 
@@ -155,6 +156,8 @@ describe('MovementForm', () => {
     expect(screen.queryByLabelText('Location')).not.toBeInTheDocument();
   });
 
+  // [utest->req~marker-fills-location-name~1]
+  // [utest->req~form-saves-name-without-point~1]
   it('fills the location from a pin and submits only its name', async () => {
     vi.mocked(lookUpPlaceName).mockResolvedValue('Huelin');
     const { onSubmit } = renderForm();
@@ -175,6 +178,7 @@ describe('MovementForm', () => {
     });
   });
 
+  // [utest->req~typed-name-keeps-marker~1]
   it('keeps what the author types while a lookup is pending, and the marker too', async () => {
     const lookup = deferred<string | null>();
     vi.mocked(lookUpPlaceName).mockReturnValue(lookup.promise);
@@ -206,6 +210,7 @@ describe('MovementForm', () => {
     expect(lookupSignal()?.aborted).toBe(true);
   });
 
+  // [utest->req~area-change-keeps-location-name~1]
   it('does not look up again or rename the location when the area changes', async () => {
     vi.mocked(lookUpPlaceName).mockResolvedValue('Málaga');
     renderForm();
@@ -220,6 +225,7 @@ describe('MovementForm', () => {
     expect(lookUpPlaceName).toHaveBeenCalledTimes(1);
   });
 
+  // [utest->req~saved-draft-opens-without-marker~1]
   it('opens a saved draft with its location and no marker, without looking it up', () => {
     renderForm({
       id: '0198f2f0-6d2c-7cf0-a2b8-222222222222',
@@ -253,6 +259,7 @@ describe('MovementForm', () => {
     );
   });
 
+  // [utest->req~form-hides-map-for-international~1]
   it('drops the pin and its pending lookup when the area becomes international', async () => {
     const lookup = deferred<string | null>();
     vi.mocked(lookUpPlaceName).mockReturnValue(lookup.promise);
@@ -288,6 +295,7 @@ describe('MovementForm', () => {
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ location: 'Málaga' }));
   });
 
+  // [utest->req~position-failure-explained~1]
   it('still saves a typed location when the position is refused', async () => {
     vi.mocked(currentPosition).mockRejectedValue(new PositionDenied());
     const { onSubmit } = renderForm();

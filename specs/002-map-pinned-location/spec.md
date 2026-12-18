@@ -245,11 +245,13 @@ then denying permission and confirming the author is told and can still type.
   whose area is not `international`,
   the system MUST offer a map on which the author can place a single marker
   by clicking a point.
+  → req~form-shows-map-for-local-area~1, req~map-click-places-marker~1
 - **FR-002**: The system MUST offer a "use my location" action
   that, once the author grants permission,
   places the marker at the author's current position.
   The author's position MUST NOT be requested
   until they choose this action.
+  → req~my-location-places-marker~1, req~position-asked-only-on-request~1
 - **FR-003**: When a marker is placed or moved —
   and only then, never on a change of area level —
   the system MUST fill the location field
@@ -269,8 +271,10 @@ then denying permission and confirming the author is told and can still type.
   because many cities mark neighbourhoods as points rather than areas.
   The name MUST be the place's local official name,
   whatever the author's interface language.
+  → req~marker-fills-location-name~1, req~area-change-keeps-location-name~1, req~lookup-names-smallest-place-at-rank~1, req~neighbourhood-falls-back-to-nearest-point~1, req~lookup-answers-local-name~1
 - **FR-004**: The author MUST be able to type or correct the location name by hand
   at any time; editing the name MUST NOT move or remove the marker.
+  → req~typed-name-keeps-marker~1
 - **FR-005**: The system MUST NOT store or log the pinned point or the author's position.
   The point exists only while the form is open,
   is sent only to the platform's own place-name lookup,
@@ -278,14 +282,18 @@ then denying permission and confirming the author is told and can still type.
   and is discarded when the form is saved or left.
   A request carrying the point MUST NOT place it in a URL,
   where request logs would record it.
+  → req~point-sent-only-in-lookup-body~1, req~form-saves-name-without-point~1, req~lookup-rejects-out-of-range-point~1
 - **FR-006**: The movement's saved location MUST remain the name alone,
   under all the rules of the Propose a Movement feature;
   a typed-only location MUST remain valid.
+  → req~form-saves-name-without-point~1, req~local-area-requires-location~1
 - **FR-007**: `international` movements MUST NOT show a map.
+  → req~form-hides-map-for-international~1
 - **FR-008**: If the author denies location permission,
   or their position cannot be obtained,
   the system MUST tell the author
   and leave the location field unchanged and editable.
+  → req~position-failure-explained~1
 - **FR-009**: If no place name can be found for a pinned point,
   or the place-name lookup fails or gives no answer within 10 seconds,
   the system MUST tell the author,
@@ -294,10 +302,12 @@ then denying permission and confirming the author is told and can still type.
   A point with no place at the chosen level
   and a lookup that fails
   are reported with different messages.
+  → req~no-place-explained~1, req~lookup-failure-explained~1, req~lookup-answers-no-name~1
 - **FR-010**: When the author edits a saved draft,
   the map MUST start without a marker
   and the location field MUST show the saved name.
   The movement's detail view is unchanged by this feature and shows no map.
+  → req~saved-draft-opens-without-marker~1
 - **FR-011**: The place-name lookup MUST be served by the platform itself,
   with no request to a third-party geocoding service.
   The map's tiles MUST come from OpenStreetMap's public tile servers (`tile.openstreetmap.org`),
@@ -307,6 +317,7 @@ then denying permission and confirming the author is told and can still type.
   Other countries are not required:
   a point elsewhere is named wherever the loaded place data happens to cover it,
   and otherwise is reported as having no place at the chosen level (FR-009).
+  → req~point-sent-only-in-lookup-body~1, req~map-uses-openstreetmap-tiles-with-credit~1
 - **FR-012**: Every point on Spanish land —
   the mainland, the Balearic and Canary Islands, Ceuta, and Melilla —
   MUST be named at `national` ("España") and at `state`.
@@ -317,6 +328,7 @@ then denying permission and confirming the author is told and can still type.
   clips the country boundary of Spain or the boundary of Ceuta,
   the build MUST fetch that boundary complete from the Overpass API,
   and the build MUST fail if either boundary is still missing afterwards.
+  → req~spanish-land-named-at-national-and-state~1
 
 ### Key Entities
 

@@ -29,6 +29,7 @@ export function MovementForm({
   const [description, setDescription] = useState(initial?.description ?? '');
   const [category, setCategory] = useState(initial?.category ?? '');
   const [area, setArea] = useState<Area | ''>(initial?.area ?? '');
+  // [impl->req~saved-draft-opens-without-marker~1]
   const [location, setLocation] = useState(initial?.location ?? '');
   const [localErrors, setLocalErrors] = useState<Record<string, string>>({});
   // A found name only fills the field if the author has not typed since the pin.
@@ -36,6 +37,8 @@ export function MovementForm({
 
   const errors: Record<string, string> = { ...fieldErrors, ...localErrors };
   // [impl->req~form-hides-location-for-international~1]
+  // [impl->req~form-shows-map-for-local-area~1]
+  // [impl->req~form-hides-map-for-international~1]
   const international = area === 'international';
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {

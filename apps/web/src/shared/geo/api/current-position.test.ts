@@ -33,6 +33,7 @@ describe('currentPosition', () => {
     await expect(currentPosition()).resolves.toEqual({ lat: 36.7033, lon: -4.4366 });
   });
 
+  // [utest->req~position-failure-explained~1]
   it('rejects with PositionDenied when permission is refused', async () => {
     stubGeolocation((_success, failure) => {
       failure(positionError(1));
@@ -58,6 +59,7 @@ describe('currentPosition', () => {
     await expect(currentPosition()).rejects.toBeInstanceOf(PositionUnavailable);
   });
 
+  // [utest->req~position-asked-only-on-request~1]
   it('asks only when called, giving up after 10 seconds', async () => {
     const getCurrentPosition = stubGeolocation((success) => {
       success({ coords: { latitude: 0, longitude: 0 } } as GeolocationPosition);

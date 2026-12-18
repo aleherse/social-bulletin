@@ -22,6 +22,7 @@ for extract in europe/spain africa/canary-islands; do
         "https://download.geofabrik.de/$extract-latest.osm.pbf"
 done
 
+# [impl->req~spanish-land-named-at-national-and-state~1]
 # Geofabrik clips Spain's country boundary and Ceuta's, whose members leave
 # its extract; Overpass returns them whole, and the merge fills in the gaps.
 curl --fail --location --silent --show-error --retry 3 --retry-all-errors \
