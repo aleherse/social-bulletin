@@ -58,6 +58,8 @@ test('a guest is sent to sign in, then back to where they were going', async ({ 
   await expect(page).toHaveURL(/\/en\/movements$/);
 });
 
+// [etest->req~submit-proposes-described-draft~1]
+// [etest->req~submit-button-only-for-drafts~1]
 test('an author drafts a movement, finds it listed, and submits it as a proposal', async ({
   page,
 }) => {

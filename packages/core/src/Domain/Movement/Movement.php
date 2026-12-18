@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SocialBulletin\Core\Domain\Movement;
 
 use SocialBulletin\Core\Domain\Helper\RecordsEvents;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use SocialBulletin\Core\Domain\Movement\Events\MovementHasBeenCreated;
 use SocialBulletin\Core\Domain\Movement\Events\MovementHasBeenSubmitted;
 use SocialBulletin\Core\Domain\Movement\Events\MovementHasBeenUpdated;
@@ -122,6 +123,8 @@ final class Movement
      * @throws MovementNotDraft when the movement already left `draft`
      * @throws InvalidMovement  when the description is still empty
      */
+    #[Trace('[impl->req~submit-proposes-described-draft~1]')]
+    #[Trace('[impl->req~submit-rejects-empty-description~1]')]
     public function submit(): void
     {
         $this->assertDraft();
@@ -181,6 +184,7 @@ final class Movement
      *
      * @throws MovementNotDraft when the movement already left `draft`
      */
+    #[Trace('[impl->req~submit-rejects-non-draft~1]')]
     private function assertDraft(): void
     {
         if (MovementStatus::Draft !== $this->status) {

@@ -23,6 +23,7 @@ document:
 
 # One entry per notification the API publishes.
 notifications:
+    # [api->req~submit-notifies-author~1]
     SocialBulletin\Core\Application\Movement\Event\MovementChanged:
         channel: userMovements
         description: Changes to the movements of one user.

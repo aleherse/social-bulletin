@@ -11,6 +11,7 @@ use App\Tests\Support\RecordingHttpClient;
 use SocialBulletin\Core\Application\Movement\Command\CreateMovementCommand;
 use SocialBulletin\Core\Application\Movement\Command\SubmitMovementCommand;
 use SocialBulletin\Core\Application\Movement\Command\UpdateMovementCommand;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use SocialBulletin\Core\Domain\User\UserId;
 
 final class MovementNotificationsTest extends IntegrationTestCase
@@ -50,6 +51,7 @@ final class MovementNotificationsTest extends IntegrationTestCase
         $this->assertPublished('updated', (string) $command->id, at: 1);
     }
 
+    #[Trace('[itest->req~submit-notifies-author~1]')]
     public function testSubmittingAMovementTellsItsAuthorsChannel(): void
     {
         $command = CreateMovementCommand::fromPayload($this->payload(), (string) $this->authorId);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace spec\SocialBulletin\Core\Domain\Movement;
 
 use PhpSpec\ObjectBehavior;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use SocialBulletin\Core\Domain\Movement\Area;
 use SocialBulletin\Core\Domain\Movement\Events\MovementHasBeenCreated;
 use SocialBulletin\Core\Domain\Movement\Events\MovementHasBeenSubmitted;
@@ -161,6 +162,7 @@ final class MovementSpec extends ObjectBehavior
         $this->shouldThrow(InvalidMovement::class)->duringInstantiation();
     }
 
+    #[Trace('[utest->req~submit-proposes-described-draft~1]')]
     public function it_submits_a_described_draft_as_proposed(): void
     {
         $this->submit();
@@ -169,6 +171,7 @@ final class MovementSpec extends ObjectBehavior
             ->shouldBe(MovementStatus::Proposed);
     }
 
+    #[Trace('[utest->req~submit-rejects-empty-description~1]')]
     public function it_rejects_submission_while_the_description_is_empty(): void
     {
         $this->beConstructedAsADraft(description: '');
@@ -178,6 +181,7 @@ final class MovementSpec extends ObjectBehavior
             ->shouldBe(MovementStatus::Draft);
     }
 
+    #[Trace('[utest->req~submit-rejects-non-draft~1]')]
     public function it_rejects_submitting_a_movement_that_is_not_a_draft(): void
     {
         $this->submit();

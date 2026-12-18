@@ -160,6 +160,7 @@ Feature: Propose a movement
     Then the response status code should be 404
     And the JSON at "errors[0].title" should not be empty
 
+  # [atest->req~submit-proposes-described-draft~1]
   Scenario: Submitting a described draft proposes it
     Given "author@example.com" has a movement draft titled "Save the Bees" with a description
     When I send a POST request to "/api/session" with body:
@@ -170,6 +171,7 @@ Feature: Propose a movement
     Then the response status code should be 200
     And the JSON at "data.attributes.status" should equal "proposed"
 
+  # [atest->req~submit-rejects-empty-description~1]
   Scenario: A draft without a description cannot be proposed
     Given "author@example.com" has a movement draft titled "Save the Bees"
     When I send a POST request to "/api/session" with body:
@@ -182,6 +184,7 @@ Feature: Propose a movement
     When I send a GET request to the movement titled "Save the Bees"
     Then the JSON at "data.attributes.status" should equal "draft"
 
+  # [atest->req~submit-rejects-non-draft~1]
   Scenario: A proposed movement cannot be submitted again
     Given "author@example.com" has a proposed movement titled "Save the Bees"
     When I send a POST request to "/api/session" with body:
@@ -192,6 +195,7 @@ Feature: Propose a movement
     Then the response status code should be 409
     And the JSON at "errors[0].title" should not be empty
 
+  # [atest->req~submit-hides-other-users-movement~1]
   Scenario: Another user's draft cannot be submitted
     Given "other@example.com" has a movement draft titled "Save the Bees" with a description
     When I send a POST request to "/api/session" with body:
