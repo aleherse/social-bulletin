@@ -100,53 +100,17 @@ the contract covers the publishing requirement, not every consumer.
 
 ## Tagging
 
-A tag is `[<type>->req~<name>~<revision>]`,
-placed directly above what covers the requirement:
-in PHP as the argument of a `#[Trace]` attribute,
-in every other language in a comment.
-Tag at method or test level, never a whole class or file,
-so the trace names the exact example or test.
-In the web app, where components are functions,
-tag the component, the hook, or the statement that decides the behaviour
-(`submit-movement-button.tsx` tags its `status !== 'draft'` guard).
-TypeScript has no attribute for functions, so web app tags stay comments;
-ESLint's `sonarjs/no-commented-code` accepts them, because a tag does not parse as a statement.
-Never tag generated files (`apps/docs/sources/api/openapi.json`, `apps/docs/sources/event/asyncapi.json`).
-One tag per line; several requirements may tag the same element.
+A tag is `[<type>->req~<name>~<revision>]`:
+`#[Trace('…')]` in PHP, a comment everywhere else,
+on the method, test or statement that covers the requirement.
+Where each kind of tag goes is in [`docs/rules/documentation/tracing.md`](../rules/documentation/tracing.md).
 
-<!-- oft:off -->
-| Artifact                         | Tag                                                                                     |
-|----------------------------------|-----------------------------------------------------------------------------------------|
-| PHP implementation               | `#[Trace('[impl->req~…~1]')]` on the method (or the constant that decides an HTTP status), after its docblock |
-| OpenAPI operation                | `#[Trace('[api->req~…~1]')]` above the controller's `#[JsonApi]`/`#[Route]` attributes     |
-| AsyncAPI notification            | `# [api->req~…~1]` above the notification's entry under `notifications:` in `apps/api/config/asyncapi.yaml` |
-| PHPSpec example                  | `#[Trace('[utest->req~…~1]')]` on the `it_…` method                                        |
-| PHPUnit integration test         | `#[Trace('[itest->req~…~1]')]` on the `test…` method                                       |
-| Behat scenario                   | `# [atest->req~…~1]` on the line above `Scenario:`                                         |
-| Playwright journey               | `// [etest->req~…~1]` above the `test(…)` call                                             |
-| Vitest test                      | `// [utest->req~…~1]` above the `it(…)` call                                               |
-| Frontend implementation          | `// [impl->req~…~1]` above the statement or function that implements it                   |
-<!-- oft:on -->
-
-Notes:
-
-- This API has no `#[OA\…]` attributes:
-  `JsonApiRouteDescriber` documents each operation from its `#[Route]` and `#[JsonApi]`,
-  so the `api` tag sits above those.
-  Keep `api` tags (the contract) and `impl` tags (the work) on separate elements.
 - `asyncapi.yaml` holds only the hand-written half of the AsyncAPI document;
   `make asyncapi` adds what `NotificationDescriber` reads from the PHP class.
   YAML comments do not reach `asyncapi.json`.
 - OFT 4.12 or newer reads `.tsx` and `.jsx`; 4.7 or newer reads Gherkin `.feature` comments.
-- PHP uses `SocialBulletin\Core\Domain\Helper\Trace` rather than comments:
-  ECS's `CommentedOutCodeSniff` (the mechanical half of constitution Principle V)
-  reads `// [impl->…]` as commented-out code.
-  OFT does not parse PHP; it finds the tag by its text,
-  so keep each tag a single string literal on the attribute's own line.
-  `Trace` rejects any other form when reflected, and has its own Deptrac layer so every layer may carry it.
+- `Trace` rejects any form other than one tag when reflected, and has its own Deptrac layer so every layer may carry it.
   The attribute is inert: nothing reads it at runtime.
-- Never write a literal tag where it is not meant to count, such as a test fixture or an error message:
-  OFT reads it as real coverage and reports an orphan. Build it with `sprintf` instead.
 
 ## Commands
 
@@ -165,9 +129,7 @@ and exits 1 on any error (2 when a file cannot be read):
 docker compose run --rm --no-deps php php scripts/req-lint/req-lint.php specs/<feature>/spec.md
 ```
 
-OFT has no exclude option and scans each input path recursively,
-so `OFT_INPUTS` in the `Makefile` lists only source and test folders.
-Add a folder there when a new kind of artifact gets tags.
+`OFT_INPUTS` in the `Makefile` lists the folders OFT scans (documentation-tracing-0006).
 
 The linter's own tests have no `make` target; run them with `apps/api`'s PHPUnit:
 
