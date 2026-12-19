@@ -12,8 +12,8 @@ import { INITIAL_VIEW, TILES_URL } from '../model/view.ts';
 const PINNED_ZOOM = 14;
 const MAX_ZOOM = 19;
 
-// [impl->req~map-uses-openstreetmap-tiles-with-credit~1]
 // The Open Database License requires the OpenStreetMap credit wherever the data is shown.
+// [impl->req~map-uses-openstreetmap-tiles-with-credit~1]
 const ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
