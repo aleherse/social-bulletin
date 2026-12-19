@@ -1,4 +1,4 @@
-# Requirements and tracing (proof of concept)
+# Requirements and tracing
 
 Requirements here are written in [EARS](https://alistairmavin.com/ears/),
 with SHALL or SHALL NOT in capitals,
@@ -6,7 +6,8 @@ in [OpenFastTrace](https://github.com/itsallcode/openfasttrace) (OFT) Markdown.
 OFT traces each requirement to the API contract, the code and the tests that cover it,
 and fails when a link is missing or out of date.
 
-This is a proof of concept covering one feature, submitting a movement.
+[ADR-0032](../decisions/ADR-0032-trace-ears-requirements-to-code-and-tests-with-openfasttrace.md) records the decision;
+`make ci` runs the trace, so the gate fails when a requirement loses its code or tests.
 
 ## Structure
 
@@ -214,7 +215,7 @@ not ok [ in:  5 /  5 ✔ | out:  1 /  1 ✔ ] req~submit-hides-other-users-movem
 
 ## Open decisions
 
-Before rolling this out beyond the proof of concept:
+Left for later by ADR-0032:
 
 - **Requirements in `openapi.json`.** `JsonApiRouteDescriber` could read the `api` tags of `#[Trace]`
   and publish them as an `x-requirements` extension on each operation.
