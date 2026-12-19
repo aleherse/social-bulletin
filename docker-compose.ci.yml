@@ -34,3 +34,11 @@ services:
         - type=gha,scope=postgres
       cache_to:
         - type=gha,scope=postgres,mode=max
+
+  oft:
+    build:
+      context: docker/oft
+      cache_from:
+        - type=gha,scope=oft
+      cache_to:
+        - type=gha,scope=oft,mode=max

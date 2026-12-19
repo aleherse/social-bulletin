@@ -9,6 +9,8 @@ before it is committed:
   whose PhpSpec proxy it cannot analyse.
 - Web: `tsc`, ESLint, Prettier, knip.
 - Infrastructure: the CDK app's TypeScript typecheck.
+- Requirements: OpenFastTrace (`make req-trace`) traces `docs/specs` to the code and tests.
+  It scans the whole repository, so it runs in `make ci` only, not in the hooks or `make lint`.
 - Suites: PHPSpec, Vitest, Behat, Playwright, and the frontend build.
 
 Lefthook enforces the gates:
