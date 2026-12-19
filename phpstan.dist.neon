@@ -8,4 +8,5 @@ parameters:
         - apps/api/src
         - apps/api/tests
         - packages/core/src
+        - scripts/req-lint
     tmpDir: apps/api/var/phpstan

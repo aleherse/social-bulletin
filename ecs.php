@@ -20,6 +20,7 @@ return ECSConfig::configure()
         __DIR__ . '/apps/api/tests',
         __DIR__ . '/packages/core/src',
         __DIR__ . '/packages/core/spec',
+        __DIR__ . '/scripts/req-lint',
     ])
     ->withRules([CommentedOutCodeSniff::class])
     ->withConfiguredRule(NoSuperfluousPhpdocTagsFixer::class, [

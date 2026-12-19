@@ -49,8 +49,8 @@ FILES ?=
 PATHS ?=
 # Scope of each tool, as its config lists it, so narrowing never adds files the whole-project run skips.
 # PHPStan skips packages/core/spec: PhpSpec is not analysable from apps/api/vendor.
-ecs_files = $(filter apps/api/src/%.php apps/api/tests/%.php packages/core/src/%.php packages/core/spec/%.php,$(FILES))
-stan_files = $(filter apps/api/src/%.php apps/api/tests/%.php packages/core/src/%.php,$(FILES))
+ecs_files = $(filter apps/api/src/%.php apps/api/tests/%.php packages/core/src/%.php packages/core/spec/%.php scripts/req-lint/%.php,$(FILES))
+stan_files = $(filter apps/api/src/%.php apps/api/tests/%.php packages/core/src/%.php scripts/req-lint/%.php,$(FILES))
 web_files = $(patsubst apps/web/%,%,$(filter apps/web/%,$(FILES)))
 # $(call narrowed,<matching files>,<command>): whole project without FILES,
 # the matching files with it, nothing when FILES matches none.
