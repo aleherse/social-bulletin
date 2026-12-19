@@ -3,102 +3,57 @@
 declare(strict_types=1);
 
 /*
- * Lints the `req` items under the given Markdown files or directories (default: the config's `requirements`)
- * against EARS and BCP 14, then checks that every Implemented spec under the config's `specs` maps each
- * functional requirement to requirements or a reason (ADR-0032).
- * `--spec=<spec.md>` (repeatable) checks a spec being promoted: whatever its status, its mapped IDs must exist.
- * Usage: php scripts/req-lint/req-lint.php [--config=scripts/req-lint/req-lint.json] [--spec=<spec.md> ...] [path ...]
- * Prints one line per finding and exits 1 when any finding is an error.
+ * Checks the requirements in docs/specs/reqs and the specs being promoted (ADR-0032).
+ * Converge's last promotion task runs it from the repository root:
+ *
+ *   php scripts/req-lint/req-lint.php specs/<feature>/spec.md [...]
+ *
+ * Prints one line per finding; exits 1 when any finding is an error, 2 when a file cannot be read.
  */
 
-use SocialBulletin\Scripts\ReqLint\Finding;
-use SocialBulletin\Scripts\ReqLint\RequirementLinter;
-use SocialBulletin\Scripts\ReqLint\SpecMappingLinter;
+namespace SocialBulletin\Scripts\ReqLint;
 
-require __DIR__.'/src/Finding.php';
-require __DIR__.'/src/RequirementLinter.php';
-require __DIR__.'/src/SpecMappingLinter.php';
+require_once __DIR__.'/src/Finding.php';
+require_once __DIR__.'/src/Requirements.php';
+require_once __DIR__.'/src/SpecMapping.php';
 
-/**
- * @return list<string> the files a path names whose name matches, sorted; exits when the path does not exist
- */
-function markdownFiles(string $path, string $name = '/\.(md|markdown)$/'): array
-{
-    if (is_file($path)) {
-        return [$path];
-    }
+$read = static function (string $file): string {
+    $contents = is_file($file) ? file_get_contents($file) : false;
 
-    if (! is_dir($path)) {
-        fwrite(STDERR, sprintf("req-lint: no such file or directory: %s\n", $path));
+    if (false === $contents) {
+        fwrite(STDERR, sprintf("req-lint: cannot read %s\n", $file));
         exit(2);
     }
 
-    $files = [];
-
-    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS)) as $file) {
-        if ($file instanceof SplFileInfo && 1 === preg_match($name, $file->getFilename())) {
-            $files[] = $file->getPathname();
-        }
-    }
-
-    sort($files);
-
-    return $files;
-}
-
-$options = getopt('', ['config:', 'spec:'], $restIndex);
-$configPath = is_string($options['config'] ?? null) ? $options['config'] : __DIR__.'/req-lint.json';
-$config = json_decode((string) file_get_contents($configPath), true, flags: JSON_THROW_ON_ERROR);
-$paths = array_slice($argv, $restIndex) ?: [$config['requirements']];
-$glossary = @file_get_contents($config['glossary']);
-
-if (false === $glossary) {
-    fwrite(STDERR, sprintf("req-lint: cannot read the glossary %s\n", $config['glossary']));
-    exit(2);
-}
-
-$linter = new RequirementLinter(RequirementLinter::glossaryTerms($glossary), $config['vague']);
-$counts = [
-    Finding::ERROR => 0,
-    Finding::WARNING => 0,
-];
-$report = static function (Finding $finding) use (&$counts): void {
-    echo $finding, "\n";
-    ++$counts[$finding->severity];
+    return $contents;
 };
 
-$files = array_values(array_unique(array_merge(...array_map(markdownFiles(...), $paths))));
+$arguments = is_array($_SERVER['argv'] ?? null) ? $_SERVER['argv'] : [];
+$specs = array_values(array_filter(array_slice($arguments, 1), is_string(...)));
+$requirementFiles = glob('docs/specs/reqs/*.md') ?: [];
+$requirements = new Requirements($read('docs/specs/glossary.md'));
+$findings = [];
+$ids = [];
 
-foreach ($files as $file) {
-    array_map($report, $linter->lint($file, (string) file_get_contents($file)));
+foreach ($requirementFiles as $file) {
+    $markdown = $read($file);
+    array_push($findings, ...$requirements->lint($file, $markdown));
+    array_push($ids, ...$requirements->ids($markdown));
 }
 
-$promoted = array_merge([], ...array_map(markdownFiles(...), (array) ($options['spec'] ?? [])));
-$requirementIds = [];
-
-if ([] !== $promoted) {
-    foreach (markdownFiles($config['requirements']) as $file) {
-        array_push($requirementIds, ...$linter->requirementIds((string) file_get_contents($file)));
-    }
+foreach ($specs as $spec) {
+    array_push($findings, ...(new SpecMapping($ids))->lint($spec, $read($spec)));
 }
 
-$merged = array_filter(
-    markdownFiles($config['specs'], '/^spec\.md$/'),
-    static fn (string $spec): bool => ! in_array(realpath($spec), array_map(realpath(...), $promoted), true),
-);
-$checks = [[new SpecMappingLinter(), $merged], [new SpecMappingLinter($requirementIds), $promoted]];
+$errors = count(array_filter($findings, static fn (Finding $finding): bool => Finding::ERROR === $finding->severity));
 
-foreach ($checks as [$mapping, $specs]) {
-    foreach ($specs as $spec) {
-        array_map($report, $mapping->lint($spec, (string) file_get_contents($spec)));
-    }
-}
-
+echo implode('', array_map(static fn (Finding $finding): string => $finding."\n", $findings));
 printf(
-    "req-lint: %d requirement file(s), %d spec(s), %d error(s), %d warning(s)\n",
-    count($files),
-    count($merged) + count($promoted),
-    $counts[Finding::ERROR],
-    $counts[Finding::WARNING],
+    "req-lint: %d requirement(s) in %d file(s), %d spec(s), %d error(s), %d warning(s)\n",
+    count($ids),
+    count($requirementFiles),
+    count($specs),
+    $errors,
+    count($findings) - $errors,
 );
-exit($counts[Finding::ERROR] > 0 ? 1 : 0);
+exit($errors > 0 ? 1 : 0);
