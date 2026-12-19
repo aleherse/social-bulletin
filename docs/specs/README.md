@@ -1,13 +1,12 @@
 # Requirements and tracing (proof of concept)
 
-Requirements here are written in [EARS](https://alistairmavin.com/ears/)
-with [BCP 14](https://www.rfc-editor.org/info/bcp14) keywords,
+Requirements here are written in [EARS](https://alistairmavin.com/ears/),
+with SHALL or SHALL NOT in capitals,
 in [OpenFastTrace](https://github.com/itsallcode/openfasttrace) (OFT) Markdown.
 OFT traces each requirement to the API contract, the code and the tests that cover it,
 and fails when a link is missing or out of date.
 
 This is a proof of concept covering one feature, submitting a movement.
-It is not wired into `make ci`.
 
 ## Structure
 
@@ -43,7 +42,7 @@ a web-app-only requirement needs no `api`.
 `req~submit-rejects-non-draft~1`
 
 If an author submits a movement whose status is not `draft`,
-then the API MUST reject the submission with HTTP status 409.
+then the API SHALL reject the submission with HTTP status 409.
 
 Covers: feat~submit-movement~1
 
@@ -63,15 +62,18 @@ Needs: api, impl, utest, atest
   | Unwanted behaviour | If `<condition>`, then the `<system>` `<KEYWORD>` `<response>`. |
   | Optional feature   | Where `<feature>`, the `<system>` `<KEYWORD>` `<response>`. |
 
-- **Exactly one keyword** in capitals: MUST, MUST NOT, SHOULD, SHOULD NOT or MAY.
-  Never write must, shall, should, may, required or optional in lower case in the sentence.
+- **Exactly one keyword**, SHALL or SHALL NOT, in capitals.
+  Never write "shall" in lower case, nor MUST, SHOULD or MAY:
+  a requirement is either traced to code and tests or not a requirement.
 - **The subject** is a glossary term, usually "the API" or "the web app".
-- **Atomic and measurable**: one response, none of the vague words in `scripts/req-lint/req-lint.json`.
-- **SHOULD / SHOULD NOT** need a `Rationale:` saying when deviating is acceptable.
+- **Atomic and measurable**: one response, and no word that cannot be checked,
+  such as fast, appropriate, easy, robust, handle, support, properly, if possible or etc.
 - **Unclear behaviour** is marked `[TBD: …]` in a `Comment:` and listed under "Open questions";
   never invent it.
-- Keep the BCP 14 conventions paragraph at the top of every requirements file.
 - Use semantic line breaks; the linter joins the lines of a sentence.
+
+`scripts/req-lint` checks only what has one right answer: the ID, the single keyword and its case, and a subject from the glossary's Systems table.
+The EARS pattern, atomicity and measurability are for review.
 
 **Changing a requirement**: change its wording and bump its revision (`~1` → `~2`).
 Every tag still pointing at `~1` is then reported as outdated
@@ -84,8 +86,8 @@ and the web app showing the error the API returns are two requirements:
 
 | Requirement                                                                                   | Needs                    |
 |-----------------------------------------------------------------------------------------------|--------------------------|
-| If an author submits a draft whose description is empty, then the API MUST reject the submission with HTTP status 400. | `api, impl, utest, atest` |
-| If the API rejects a submission, then the web app MUST show the error message the API returns. | `impl, utest`            |
+| If an author submits a draft whose description is empty, then the API SHALL reject the submission with HTTP status 400. | `api, impl, utest, atest` |
+| If the API rejects a submission, then the web app SHALL show the error message the API returns. | `impl, utest`            |
 
 One requirement with `impl` tags on both sides would trace,
 but its report could not say which side lost its coverage,
@@ -149,10 +151,18 @@ Notes:
 
 | Command              | Does                                                                                       |
 |----------------------|--------------------------------------------------------------------------------------------|
-| `make req-lint`      | Lints `docs/specs/reqs` and the FR mappings of Implemented specs under `specs/` with `scripts/req-lint` (PHP container); exits 1 on any error |
-| `make req-trace`     | Runs OFT (`docker/oft`, the `oft` service under the `tools` profile): writes `var/oft/trace.html`, prints the plain report and exits non-zero unless the trace is clean |
+| `make req-trace`     | Runs OFT (`docker/oft`, the `oft` service under the `tools` profile): writes `var/oft/trace.html`, prints the plain report and exits non-zero unless the trace is clean; part of `make ci` |
 | `make openapi-check` | Regenerates `openapi.json` from the attributes and fails if the committed file differs      |
 | `make asyncapi-check`| Regenerates `asyncapi.json` from `asyncapi.yaml` and the notification classes and fails if it differs |
+
+`scripts/req-lint` has no `make` target and is in neither `make ci` nor the hooks:
+converge's last promotion task runs it on the spec being promoted (ADR-0032).
+It lints every requirement in `docs/specs/reqs` and the FR mappings of the specs it is given,
+and exits 1 on any error (2 when a file cannot be read):
+
+```sh
+docker compose run --rm --no-deps php php scripts/req-lint/req-lint.php specs/<feature>/spec.md
+```
 
 OFT has no exclude option and scans each input path recursively,
 so `OFT_INPUTS` in the `Makefile` lists only source and test folders.
@@ -171,22 +181,18 @@ docker compose run --rm --no-deps php apps/api/vendor/bin/phpunit --configuratio
 One line per finding, `file:line: severity [rule] requirement-id: message`:
 
 ```text
-docs/specs/reqs/x.md:7: error [glossary-subject] req~bad-wording~1: the subject "database" is not a term in the glossary
-docs/specs/reqs/x.md:37: warning [compound-response] req~bad-compound~1: the response contains "or": split it if it states more than one response
+docs/specs/reqs/x.md:7: error [glossary-subject] req~bad-wording~1: the subject "database" is not a system in the glossary
+docs/specs/reqs/x.md:37: warning [tbd] req~open-question~1: open question: [TBD: for how long?]
 ```
 
 | Rule                | Severity | Checks                                                                |
 |---------------------|----------|-----------------------------------------------------------------------|
-| `ears-pattern`      | error    | one sentence, one EARS pattern, clauses in order, "then" only after If |
-| `bcp14-keyword`     | error    | exactly one BCP 14 keyword in capitals                                 |
-| `bcp14-case`        | error    | no BCP 14 keyword in lower or mixed case                               |
-| `glossary-subject`  | error    | the main clause's subject is a glossary term                           |
-| `vague-word`        | error    | none of the words in `scripts/req-lint/req-lint.json`                             |
-| `should-rationale`  | error    | SHOULD / SHOULD NOT come with a `Rationale:`                           |
+| `keyword`           | error    | exactly one SHALL or SHALL NOT, and no MUST, SHOULD, MAY, REQUIRED, RECOMMENDED or OPTIONAL |
+| `keyword-case`      | error    | no "shall" in lower or mixed case                                      |
+| `glossary-subject`  | error    | the words before the keyword, after the last comma and without "then" or "the", name a system in the glossary's Systems table |
 | `id`                | error    | the ID's name is kebab-case                                            |
-| `compound-response` | warning  | " and " / " or " in the response                                       |
 | `tbd`               | warning  | a `[TBD: …]` marker                                                    |
-| `fr-mapping`        | error    | each FR of an Implemented spec ends with `→ req~name~N` or `→ not promoted: <reason>`; with `--spec`, for a spec being promoted, the named items exist |
+| `fr-mapping`        | error    | each FR of the spec being promoted ends with `→ req~name~N`, naming requirements that exist, or `→ not promoted: <reason>` |
 
 ### Trace
 
@@ -212,5 +218,3 @@ Before rolling this out beyond the proof of concept:
 
 - **Requirements in `openapi.json`.** `JsonApiRouteDescriber` could read the `api` tags of `#[Trace]`
   and publish them as an `x-requirements` extension on each operation.
-- **Gate.** Add `req-lint` and `req-trace` to `LINT_CHECKS` once every traced requirement is covered.
-- **ADR.** Adopting EARS, BCP 14 and OFT is a decision for `docs/decisions/`.

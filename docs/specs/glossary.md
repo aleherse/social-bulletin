@@ -3,8 +3,7 @@
 Terms the requirements under `docs/specs/` may use.
 A requirement's subject (the noun after "the" in its main clause)
 names a system from the **Systems** table.
-`scripts/req-lint` checks the subject against the first column of every table below,
-so it cannot tell a system from an actor or a domain term.
+`scripts/req-lint` checks the subject against the first column of that table only.
 
 ## Systems
 
