@@ -13,12 +13,12 @@ export class PlaceLookupUnavailable extends Error {
   }
 }
 
-// [impl->req~point-sent-only-in-lookup-body~1]
-// [impl->req~lookup-failure-explained~1]
 /**
  * The name of the place at `point` at the rank `area` names, or `null` when there is none.
  * The point travels only in the POST body; an abort through `signal` rejects with the caller's reason.
  */
+// [impl->req~point-sent-only-in-lookup-body~1]
+// [impl->req~lookup-failure-explained~1]
 export async function lookUpPlaceName(
   point: GeoPoint,
   area: Area,
