@@ -15,6 +15,7 @@ Read this before making changes; the README covers human onboarding.
 | `docker`         | Container images, nginx config, generated certs      |
 | `docs/decisions` | Architecture Decision Records                        |
 | `docs/rules`     | Distilled engineering rules, by category/subcategory |
+| `docs/specs`     | The system's requirements, traced to code and tests  |
 | `specs`          | Archived feature specs (history only, see below)     |
 
 ## Decisions and specs
@@ -30,6 +31,11 @@ Read this before making changes; the README covers human onboarding.
 - Build every change to user-visible behaviour through Spec Kit (`/speckit-specify` to `/speckit-converge`), per ADR-0031;
   fixes, refactors, tooling and infrastructure need no spec.
   Customise Spec Kit only in `.specify/presets-src/social-bulletin`, never in `.specify/templates/` or `.claude/skills/speckit-*`.
+- `docs/specs/` says what the system does today: one EARS sentence per requirement (`req~name~N`),
+  traced with OpenFastTrace to the code and tests tagged with its ID, per ADR-0032.
+  Read `docs/specs/README.md` before changing a requirement or code that carries a tag:
+  keep the tag on the code that still covers it, and run `make req-trace`, which `make ci` also runs.
+  `/speckit-converge` promotes a finished spec's requirements into it.
 
 ## Coding Rules
 
@@ -90,4 +96,4 @@ and links `CLAUDE.md` to this file.
 - Treat `specs/` as an archive: read a spec, plan or task list only while running a Spec Kit command
   (which finds its feature through `.specify/feature.json`) or when the user names one.
   The others record past intent and may contradict the current code.
-- Use `docs/decisions/`, `docs/rules/` and the code as the source of truth.
+- Use `docs/decisions/`, `docs/rules/`, `docs/specs/` and the code as the source of truth.
