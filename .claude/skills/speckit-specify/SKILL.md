@@ -7,7 +7,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: github-spec-kit
   source: preset:social-bulletin
-  version: 1.5.0
+  version: 1.5.2
 user-invocable: true
 disable-model-invocation: false
 ---
