@@ -1,6 +1,6 @@
 ## Project rules: writing the specification
 
-These rules extend the steps above.
+These rules extend the steps below; the branch check comes before every one of them.
 
 - Before anything else, check the current branch. On the default branch (`live`), stop and ask the user
   to create the feature's branch with `wt switch --create <branch>` (ADR-0017) and run the command there.
