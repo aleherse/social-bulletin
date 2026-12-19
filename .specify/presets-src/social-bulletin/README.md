@@ -12,7 +12,7 @@ It changes as little as it can, so upstream improvements keep arriving:
 |---------------------|-------------------|-----------------------------------------------------------------------|
 | `plan-template`     | replace-section   | Constitution Check: gates from the constitution, Layers-touched table |
 | `speckit.plan`      | append            | stops when the installed preset is missing or stale                   |
-| `speckit.specify`   | append            | feature branch first; allowed spec statuses; testable scenarios       |
+| `speckit.specify`   | prepend           | feature branch first; allowed spec statuses; testable scenarios       |
 | `speckit.tasks`     | append            | test tasks mandatory and first; overrides upstream's optional tests   |
 | `speckit.implement` | append            | tests seen failing first; comment discipline                          |
 | `speckit.analyze`   | append            | test-coverage pass, severity escalations, coverage-by-layer table     |
