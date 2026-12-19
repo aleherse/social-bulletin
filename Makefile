@@ -79,8 +79,9 @@ env: ## Create .env and docker-compose.override.yml from their .dist templates w
 	@test -f docker-compose.override.yml || cp docker-compose.yml.dist docker-compose.override.yml
 
 .PHONY: images
-images: ## Build the container images
+images: ## Build the container images, and the oft image `make req-trace` runs on
 	$(COMPOSE) build
+	$(COMPOSE) --profile tools build oft
 
 .PHONY: deps
 deps: ## Install Composer and npm dependencies and the JWT key pair
@@ -191,12 +192,8 @@ OFT_INPUTS := docs/specs \
 	packages/core/spec apps/api/tests apps/api/features \
 	apps/web/src apps/web/e2e
 
-.PHONY: req-lint
-req-lint: ## Check docs/specs/reqs against EARS and BCP 14, and that Implemented specs map every FR, with scripts/req-lint
-	$(RUN_PHP) php scripts/req-lint/req-lint.php
-
 .PHONY: req-trace
-req-trace: ## Trace docs/specs to the code and tests with OpenFastTrace; writes var/oft/trace.html and fails unless the trace is clean
+req-trace: ## Trace docs/specs to the code and tests with OpenFastTrace; writes var/oft/trace.html and fails unless the trace is clean (whole project only: it judges the trace)
 	@mkdir -p var/oft
 	@$(OFT) trace --output-format html --output-file var/oft/trace.html $(OFT_INPUTS) || true
 	@echo "HTML report: var/oft/trace.html"
@@ -342,13 +339,14 @@ GATE := $(GATE_ENV) $(MAKE)
 # lists them from here.
 # - prepare: images and dependencies every later stage runs on.
 # - cheap:   no service, build or suite; run together, every failure reported.
+#            The linters plus req-trace, which `make lint` leaves out (it starts a JVM).
 # - build:   unit suites, the production bundle and the database snapshot, in parallel.
 # - suites:  the database-backed checks and suites, one after the other: the
 #            schema check reads the migrated database, and the suites restore
 #            the same snapshot into the same database.
 GATE_PREPARE := images deps
 LINT_CHECKS := php-deptrac php-stan php-ecs openapi-check asyncapi-check docs-lint docs-c4-validate web-tsc web-eslint web-knip web-prettier infra-tsc
-GATE_CHEAP := $(LINT_CHECKS)
+GATE_CHEAP := $(LINT_CHECKS) req-trace
 GATE_BUILD := php-unit web-unit infra-test realtime-test web-build docs-build db
 GATE_SUITES := schema-check api-integration api-tests web-e2e-run
 GATE_STAGES := $(GATE_PREPARE) $(GATE_CHEAP) $(GATE_BUILD) $(GATE_SUITES)
