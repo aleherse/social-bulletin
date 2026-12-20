@@ -40,6 +40,11 @@ The system's requirements SHALL live in `docs/specs/` in OFT Markdown, traced wi
   The last task runs `req-lint` on the spec, which also requires every requirement it names to exist.
 - `make req-trace` SHALL be part of `make ci` ([ADR-0015](ADR-0015-adopt-make-ci-merge-gate.md)).
   It scans the whole repository, so it stays out of the hooks ([ADR-0014](ADR-0014-adopt-lefthook-git-hooks.md)).
+- `make requirements` SHALL regenerate the trace's HTML report, `apps/docs/sources/requirements/trace.html`,
+  served at `/requirements/` of the documentation site
+  ([ADR-0028](ADR-0028-adopt-one-documentation-site-for-generated-references.md)),
+  and `make requirements-check`, part of `make ci`, SHALL fail when it is stale.
+  The report gives each item's file and line, so moving a tagged line makes it stale.
 - `req-lint` SHALL run only as converge's last promotion task, not in `make ci`, the hooks or the `Makefile`:
   it is not a check developers run, and once a spec is promoted, `req-trace` guards what it promised.
   It SHALL fail when the spec being promoted has an FR with neither mapping.
