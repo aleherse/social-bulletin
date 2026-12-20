@@ -7,7 +7,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: github-spec-kit
   source: preset:social-bulletin
-  version: 1.5.5
+  version: 1.5.6
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -326,6 +326,7 @@ For `Constitution III, ADR-0032` findings, emit these tasks in order, each follo
    one EARS sentence per system, with SHALL or SHALL NOT where the FR says MUST or MUST NOT,
    and `Needs:` listing only the artifact types whose code and tests exist.
    Create the file, with the feature's `feat` item, when the feature has none.
+   List each FR, or part of one, left without a requirement in the file's closing `## Not promoted` section, with the reason.
    E.g. `- [ ] T051 Write req~submit-rejects-non-draft~1 in docs/specs/movements/submit-movement.md per FR-004, Constitution III, ADR-0032 (missing)`.
 2. Tag the code and tests that cover each new requirement: `#[Trace]` in PHP, a comment elsewhere.
    Promotion adds no test. Replace any code comment that cites the FR number with the tag.

@@ -25,6 +25,9 @@ A feature file opens with an H1 naming the feature, then:
 
 1. `## Feature: <title>`, with the `feat` item, whose ID matches the file name;
 2. one `##` section per group of requirements, each requirement under a `###` heading.
+3. when the feature has one, a closing `## Not promoted` section:
+   a bullet per functional requirement, or part of one, that has no requirement here, and why,
+   so the gap stays in sight once its Spec Kit spec is history.
 
 The trace chain is `feat` → `req` → `api`, `impl`, `utest`, `itest`, `atest`, `etest`:
 
