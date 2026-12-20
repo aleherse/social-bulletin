@@ -6,6 +6,7 @@ namespace SocialBulletin\Core\Application\Place\Query;
 
 use SocialBulletin\Core\Application\Helper\BaseQuery;
 use SocialBulletin\Core\Application\Place\Model\Place;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use SocialBulletin\Core\Domain\Movement\Area;
 use SocialBulletin\Core\Domain\Place\GeoPoint;
 use SocialBulletin\Core\Domain\Place\InvalidPlaceLookup;
@@ -25,6 +26,7 @@ final readonly class LookUpPlaceQuery extends BaseQuery
      *
      * @throws InvalidPlaceLookup naming the field, never echoing its value
      */
+    #[Trace('[impl->req~lookup-rejects-area-without-rank~1]')]
     private function __construct(array $payload)
     {
         $this->point = GeoPoint::fromDegrees(

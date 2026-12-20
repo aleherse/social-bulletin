@@ -66,6 +66,7 @@ final class PlaceLevelSpec extends ObjectBehavior
         $this->usesNeighbourhoodFallback()->shouldBe(true);
     }
 
+    #[Trace('[utest->req~lookup-rejects-area-without-rank~1]')]
     public function it_has_no_level_for_international(): void
     {
         $this->beConstructedThrough('forArea', [Area::International]);
