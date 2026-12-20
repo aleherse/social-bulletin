@@ -67,6 +67,7 @@ export function useMovementChanges() {
   useEffect(() => {
     const refetch = () => void queryClient.invalidateQueries({ queryKey: movementsKey });
 
+    // [impl->req~movement-change-refetches-movements~1]
     return watchRealtime({ onNotification: refetch, onResync: refetch });
   }, [queryClient]);
 }

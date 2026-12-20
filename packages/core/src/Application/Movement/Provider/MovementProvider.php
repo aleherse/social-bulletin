@@ -22,6 +22,7 @@ class MovementProvider
      * @return list<Movement> newest first
      */
     #[Trace('[impl->req~list-shows-only-own-movements~1]')]
+    #[Trace('[impl->req~list-newest-first~1]')]
     public function byAuthor(string $authorId): array
     {
         /** @var list<array<string, string|null>> $rows */

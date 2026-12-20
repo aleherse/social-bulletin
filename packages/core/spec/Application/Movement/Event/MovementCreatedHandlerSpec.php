@@ -9,6 +9,7 @@ use Prophecy\Argument;
 use SocialBulletin\Core\Application\Helper\NotificationPublisher;
 use SocialBulletin\Core\Application\Movement\Event\MovementChange;
 use SocialBulletin\Core\Application\Movement\Event\MovementChanged;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use SocialBulletin\Core\Domain\Movement\Events\MovementHasBeenCreated;
 use SocialBulletin\Core\Domain\Movement\MovementId;
 use SocialBulletin\Core\Domain\User\UserId;
@@ -24,6 +25,7 @@ final class MovementCreatedHandlerSpec extends ObjectBehavior
         $this->beConstructedWith($publisher);
     }
 
+    #[Trace('[utest->req~create-notifies-author~1]')]
     public function it_tells_the_author_a_movement_was_created(NotificationPublisher $publisher): void
     {
         $publisher->publish(Argument::that(

@@ -229,6 +229,30 @@ Covers: feat~propose-movement~1
 
 Needs: api, impl, utest, atest
 
+### Movements are listed newest first
+
+`req~list-newest-first~1`
+
+The API SHALL list a user's movements newest first.
+
+Comment:
+Movements created at the same instant are ordered by id, newest first.
+
+Covers: feat~propose-movement~1
+
+Needs: impl, atest
+
+### An author can read their own movement
+
+`req~show-returns-own-movement~1`
+
+When an author requests a movement they authored,
+the API SHALL answer with that movement.
+
+Covers: feat~propose-movement~1
+
+Needs: api, impl, utest, atest, etest
+
 ### Another user's movement is not found
 
 `req~show-hides-other-users-movement~1`
@@ -286,3 +310,46 @@ the web app SHALL NOT show its edit form.
 Covers: feat~propose-movement~1
 
 Needs: impl, utest
+
+## Telling the author
+
+### Creation is pushed to the author's channel
+
+`req~create-notifies-author~1`
+
+When a movement is created,
+the API SHALL publish a `MovementChanged` notification with the change `created` on its author's movements channel.
+
+Comment:
+As with submission, the movement is stored before the notification is published,
+and a failed publish is logged without undoing the creation.
+
+Covers: feat~propose-movement~1
+
+Needs: api, impl, utest, itest
+
+### An edit is pushed to the author's channel
+
+`req~edit-notifies-author~1`
+
+When a draft is edited,
+the API SHALL publish a `MovementChanged` notification with the change `updated` on its author's movements channel.
+
+Covers: feat~propose-movement~1
+
+Needs: api, impl, utest, itest
+
+### A notification refreshes the author's movements
+
+`req~movement-change-refetches-movements~1`
+
+When a `MovementChanged` notification arrives,
+the web app SHALL refetch the user's movements.
+
+Comment:
+The web app also refetches after reconnecting to the realtime endpoint,
+since notifications sent while it was disconnected are lost.
+
+Covers: feat~propose-movement~1
+
+Needs: impl, utest, etest

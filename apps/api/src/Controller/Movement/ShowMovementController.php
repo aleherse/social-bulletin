@@ -21,6 +21,7 @@ final readonly class ShowMovementController
     }
 
     #[Trace('[api->req~show-hides-other-users-movement~1]')]
+    #[Trace('[api->req~show-returns-own-movement~1]')]
     #[JsonApi(MovementTransformer::class, 'movements')]
     #[Route('/api/movements/{id}', name: 'api_movements_show', methods: ['GET'])]
     public function __invoke(string $id, User $currentUser): Movement
