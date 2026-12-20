@@ -2,7 +2,7 @@ schema_version: "1.0"
 preset:
   id: "social-bulletin"
   name: "Social Bulletin"
-  version: "1.5.3"
+  version: "1.5.4"
   description: "Points the Spec Kit commands at this project's constitution: mandatory tests per layer, the test pyramid, comment discipline"
   author: "Social Bulletin"
   license: "proprietary"
