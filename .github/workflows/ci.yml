@@ -1,8 +1,8 @@
 name: CI
 
+# ADR-0015: the gate runs on pull requests; a push to `live` or `preview`
+# deploys without it (deploy.yml).
 on:
-  push:
-    branches: [live, preview]
   pull_request:
     # `closed` joins the same concurrency group, cancelling the closed pull
     # request's own leftover runs without starting the gate on it.
@@ -11,16 +11,14 @@ on:
 
 concurrency:
   group: branch-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}
-  # A push to `live` or `preview` ends in a deploy, which must never be
-  # cancelled midway: a newer push waits for it instead.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 permissions: {}
 
 jobs:
   runner:
     name: Select runner
-    # Null on push and workflow_dispatch, so those events still run.
+    # Null on workflow_dispatch, so that event still runs.
     if: ${{ !github.event.pull_request.draft && github.event.action != 'closed' }}
     runs-on: ubuntu-latest
     permissions: {}
@@ -95,14 +93,3 @@ jobs:
 
       - name: Run the full gate
         run: make ci
-
-  # ADR-0016: an environment deploys only from a push its gate has passed.
-  deploy:
-    name: Deploy
-    needs: gate
-    if: ${{ github.event_name == 'push' && (github.ref_name == 'live' || github.ref_name == 'preview') }}
-    uses: ./.github/workflows/deploy.yml
-    permissions:
-      contents: read
-      # Lets the deploy exchange its OIDC token for the environment's AWS role.
-      id-token: write
