@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * Checks the requirements in docs/specs/reqs and the specs being promoted (ADR-0032).
+ * Checks the requirements in docs/specs/<area>/<feature>.md and the specs being promoted (ADR-0032).
  * Converge's last promotion task runs it from the repository root:
  *
  *   php scripts/req-lint/req-lint.php specs/<feature>/spec.md [...]
@@ -30,7 +30,16 @@ $read = static function (string $file): string {
 
 $arguments = is_array($_SERVER['argv'] ?? null) ? $_SERVER['argv'] : [];
 $specs = array_values(array_filter(array_slice($arguments, 1), is_string(...)));
-$requirementFiles = glob('docs/specs/reqs/*.md') ?: [];
+$requirementFiles = [];
+
+foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator('docs/specs', \FilesystemIterator::SKIP_DOTS)) as $file) {
+    // The top-level files, the README and the glossary, hold no requirements.
+    if ($file instanceof \SplFileInfo && 'md' === $file->getExtension() && 'docs/specs' !== $file->getPath()) {
+        $requirementFiles[] = $file->getPathname();
+    }
+}
+
+sort($requirementFiles);
 $requirements = new Requirements($read('docs/specs/glossary.md'));
 $findings = [];
 $ids = [];

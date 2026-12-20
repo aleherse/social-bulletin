@@ -56,8 +56,8 @@ final class SpecMappingTest extends TestCase
 
         self::assertSame(
             [
-                'specs/001-example/spec.md:7: error [fr-mapping] FR-001: req~create-movement~2 is not a requirement in docs/specs/reqs',
-                'specs/001-example/spec.md:7: error [fr-mapping] FR-001: req~missing~1 is not a requirement in docs/specs/reqs',
+                'specs/001-example/spec.md:7: error [fr-mapping] FR-001: req~create-movement~2 is not a requirement in docs/specs',
+                'specs/001-example/spec.md:7: error [fr-mapping] FR-001: req~missing~1 is not a requirement in docs/specs',
             ],
             array_map(strval(...), $findings),
         );
