@@ -34,8 +34,6 @@ A single GitHub Actions workflow, `ci.yml`, SHALL run `make ci` in one job:
 
 ```yaml
 on:
-  push:
-    branches: [live, preview]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, closed]
   workflow_dispatch:
@@ -44,10 +42,10 @@ on:
 The gate SHALL skip draft pull requests,
 and SHALL cancel any earlier pull request run on the same branch,
 so a `closed` event only cancels a closed pull request's leftover runs.
-A push to `live` or `preview` SHALL NOT be cancelled:
-its run ends by deploying that environment
-([ADR-0016](ADR-0016-aws-serverless-deployment.md)),
-so a newer push waits for it instead.
+A push to `live` or `preview` SHALL NOT run the gate:
+the pull request that brought the change already passed it,
+and the push deploys that environment straight away
+([ADR-0016](ADR-0016-aws-serverless-deployment.md)).
 
 The runner SHALL be selected by the `ACTIONS_RUNNER_TARGET` repository variable,
 either `github-hosted` (the default) or `self-hosted`.
@@ -99,8 +97,11 @@ Include any additional information or notes that may be helpful for deployment.
 
 ## Consequences
 
-- Every pull request and every push to `live` or `preview` runs the full gate;
+- Every pull request runs the full gate;
   there are no optional checks to request.
+- A release deploys without waiting for the gate again.
+  Nothing stops a direct push to `live` or `preview`, which deploys a change no gate has checked,
+  and a pull request whose base moved after its gate ran deploys a merge result the gate never saw.
 - `make ci` gives the same verdict locally as in CI,
   so contributors can get it without waiting for a runner.
 - The gate's isolated Compose project lets it run alongside a live development stack.
