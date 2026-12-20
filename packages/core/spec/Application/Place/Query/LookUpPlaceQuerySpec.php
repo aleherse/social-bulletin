@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace spec\SocialBulletin\Core\Application\Place\Query;
 
 use PhpSpec\ObjectBehavior;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use SocialBulletin\Core\Domain\Movement\Area;
 use SocialBulletin\Core\Domain\Place\GeoPoint;
 use SocialBulletin\Core\Domain\Place\InvalidPlaceLookup;
@@ -77,6 +78,7 @@ final class LookUpPlaceQuerySpec extends ObjectBehavior
         $this->shouldThrow(self::invalid('lon', 'place.point.out_of_range'))->duringInstantiation();
     }
 
+    #[Trace('[utest->req~lookup-rejects-area-without-rank~1]')]
     public function it_rejects_a_missing_area(): void
     {
         $this->beConstructedThrough('fromPayload', [[
@@ -87,6 +89,7 @@ final class LookUpPlaceQuerySpec extends ObjectBehavior
         $this->shouldThrow(self::invalid('area', 'place.area.unsupported'))->duringInstantiation();
     }
 
+    #[Trace('[utest->req~lookup-rejects-area-without-rank~1]')]
     public function it_rejects_an_unknown_area(): void
     {
         $this->beConstructedThrough('fromPayload', [[
@@ -98,6 +101,7 @@ final class LookUpPlaceQuerySpec extends ObjectBehavior
         $this->shouldThrow(self::invalid('area', 'place.area.unsupported'))->duringInstantiation();
     }
 
+    #[Trace('[utest->req~lookup-rejects-area-without-rank~1]')]
     public function it_rejects_international(): void
     {
         $this->beConstructedThrough('fromPayload', [[

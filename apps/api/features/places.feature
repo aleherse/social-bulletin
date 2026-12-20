@@ -84,6 +84,7 @@ Feature: Look up a place name
     And the JSON at "errors[?source.pointer=='/lon'].detail | [0]" should not be empty
     And the response body should not contain "181.654321"
 
+  # [atest->req~lookup-rejects-area-without-rank~1]
   Scenario: An international area has no rank to look up
     When I send a POST request to "/api/session" with body:
       """
@@ -96,6 +97,7 @@ Feature: Look up a place name
     Then the response status code should be 422
     And the JSON at "errors[?source.pointer=='/area'].detail | [0]" should not be empty
 
+  # [atest->req~lookup-rejects-area-without-rank~1]
   Scenario: A lookup without an area is refused
     When I send a POST request to "/api/session" with body:
       """
@@ -108,6 +110,7 @@ Feature: Look up a place name
     Then the response status code should be 422
     And the JSON at "errors[?source.pointer=='/area'].detail | [0]" should not be empty
 
+  # [atest->req~lookup-rejects-guest~1]
   Scenario: A guest cannot look up places
     When I send a POST request to "/api/places/lookup" with body:
       """

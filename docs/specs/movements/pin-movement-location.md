@@ -237,6 +237,35 @@ Covers: feat~pin-movement-location~1
 
 Needs: impl, atest
 
+### A lookup needs an area with a rank
+
+`req~lookup-rejects-area-without-rank~1`
+
+If a lookup has no area, or an area other than `national`, `state`, `province`, `region`, `municipality` or `neighborhood`,
+then the API SHALL reject it with HTTP status 422.
+
+Comment:
+`international` has no single place to name, so it has no rank.
+The error document points at `/area`.
+
+Covers: feat~pin-movement-location~1
+
+Needs: impl, utest, atest
+
+### Guests cannot look up places
+
+`req~lookup-rejects-guest~1`
+
+If a request without a session looks up a place,
+then the API SHALL reject it with HTTP status 401.
+
+Comment:
+Every `/api` path requires a session (`apps/api/config/packages/security.yaml`).
+
+Covers: feat~pin-movement-location~1
+
+Needs: impl, atest
+
 ## Keeping the point private
 
 ### The point travels only in a lookup's body

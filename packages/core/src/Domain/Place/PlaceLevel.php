@@ -32,6 +32,7 @@ final readonly class PlaceLevel
      * @throws InvalidPlaceLookup for an area no single place stands for
      */
     #[Trace('[impl->req~lookup-names-smallest-place-at-rank~1]')]
+    #[Trace('[impl->req~lookup-rejects-area-without-rank~1]')]
     public static function forArea(Area $area): self
     {
         $adminLevel = self::AREA_LEVELS[$area->value] ?? null;
