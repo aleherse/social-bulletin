@@ -37,6 +37,7 @@ Feature: Propose a movement
     And the JSON at "data.attributes.status" should equal "draft"
     And the JSON at "data.attributes.description" should equal ""
 
+  # [atest->req~create-stores-draft~1]
   Scenario: An international draft carries no location
     When I send a POST request to "/api/session" with body:
       """
@@ -123,6 +124,7 @@ Feature: Propose a movement
     Then the response status code should be 200
     And the JSON at "data" should have 0 items
 
+  # [atest->req~list-newest-first~1]
   Scenario: An author's movements are listed newest first
     Given "author@example.com" has a movement draft titled "Save the Bees"
     And "author@example.com" has a movement draft titled "Community Gardens for Everyone"
@@ -147,6 +149,7 @@ Feature: Propose a movement
     Then the response status code should be 404
     And the JSON at "errors[0].title" should not be empty
 
+  # [atest->req~show-returns-own-movement~1]
   Scenario: An author can fetch their own movement
     Given "author@example.com" has a movement draft titled "Save the Bees"
     When I send a POST request to "/api/session" with body:

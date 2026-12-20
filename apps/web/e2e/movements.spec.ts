@@ -62,6 +62,7 @@ test('a guest is sent to sign in, then back to where they were going', async ({ 
 // [etest->req~create-stores-draft~1]
 // [etest->req~submit-proposes-described-draft~1]
 // [etest->req~submit-button-only-for-drafts~1]
+// [etest->req~show-returns-own-movement~1]
 test('an author drafts a movement, finds it listed, and submits it as a proposal', async ({
   page,
 }) => {
@@ -140,6 +141,7 @@ test('an author edits a draft before submitting it', async ({ page }) => {
   await expect(row).toContainText('Draft');
 });
 
+// [etest->req~movement-change-refetches-movements~1]
 test('a movement drafted in one window appears in the author’s other window without a reload', async ({
   browser,
   page,

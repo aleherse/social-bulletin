@@ -28,6 +28,7 @@ function setup() {
 }
 
 describe('useMovementChanges', () => {
+  // [utest->req~movement-change-refetches-movements~1]
   it('refetches the movements when one changes', () => {
     const { invalidate, wrapper, watch } = setup();
     renderHook(
@@ -42,6 +43,7 @@ describe('useMovementChanges', () => {
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['movements'] });
   });
 
+  // [utest->req~movement-change-refetches-movements~1]
   it('refetches the movements after a reconnection', () => {
     const { invalidate, wrapper, watch } = setup();
     renderHook(

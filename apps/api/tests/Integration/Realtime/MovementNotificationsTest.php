@@ -31,6 +31,7 @@ final class MovementNotificationsTest extends IntegrationTestCase
         $this->http = self::service(RecordingHttpClient::class);
     }
 
+    #[Trace('[itest->req~create-notifies-author~1]')]
     public function testCreatingAMovementTellsItsAuthorsChannel(): void
     {
         $command = CreateMovementCommand::fromPayload($this->payload(), (string) $this->authorId);
@@ -40,6 +41,7 @@ final class MovementNotificationsTest extends IntegrationTestCase
         $this->assertPublished('created', (string) $command->id);
     }
 
+    #[Trace('[itest->req~edit-notifies-author~1]')]
     public function testUpdatingAMovementTellsItsAuthorsChannel(): void
     {
         $command = CreateMovementCommand::fromPayload($this->payload(), (string) $this->authorId);

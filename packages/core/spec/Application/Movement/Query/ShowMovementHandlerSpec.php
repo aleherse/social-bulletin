@@ -22,6 +22,7 @@ final class ShowMovementHandlerSpec extends ObjectBehavior
         $this->beConstructedWith($movements);
     }
 
+    #[Trace('[utest->req~show-returns-own-movement~1]')]
     public function it_shows_the_movement_the_provider_scoped_to_the_author(
         MovementProvider $movements,
     ): void {
