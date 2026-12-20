@@ -282,7 +282,7 @@ then denying permission and confirming the author is told and can still type.
   and is discarded when the form is saved or left.
   A request carrying the point MUST NOT place it in a URL,
   where request logs would record it.
-  → req~point-sent-only-in-lookup-body~1, req~form-saves-name-without-point~1, req~lookup-rejects-out-of-range-point~1
+  → req~point-sent-only-in-lookup-body~1, req~form-saves-name-without-point~1, req~lookup-rejects-out-of-range-point~2
 - **FR-006**: The movement's saved location MUST remain the name alone,
   under all the rules of the Propose a Movement feature;
   a typed-only location MUST remain valid.
