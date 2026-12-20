@@ -13,7 +13,7 @@ and fails when a link is missing or out of date.
 
 | Path                       | Holds                                                                  |
 |----------------------------|------------------------------------------------------------------------|
-| `glossary.md`              | Systems, actors and domain terms; a requirement's subject comes from here |
+| `glossary.md`              | Systems, actors and domain terms, the domain terms grouped by area; a requirement's subject comes from here |
 | `<area>/<feature>.md`      | One feature: its `feat` item, with `Needs: req`, then its `req` items, each with `Covers:` the `feat` |
 
 An area groups the features of one part of the domain, such as `movements`;
