@@ -17,7 +17,7 @@ final readonly class GeoPoint
     /**
      * @throws InvalidPlaceLookup naming the field out of range, never its value
      */
-    #[Trace('[impl->req~lookup-rejects-out-of-range-point~1]')]
+    #[Trace('[impl->req~lookup-rejects-out-of-range-point~2]')]
     public static function fromDegrees(float $latitude, float $longitude): self
     {
         if (! ($latitude >= -90.0 && $latitude <= 90.0)) {

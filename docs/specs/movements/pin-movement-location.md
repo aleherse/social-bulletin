@@ -266,10 +266,10 @@ Needs: impl, utest
 
 ### An out-of-range point is rejected without echoing it
 
-`req~lookup-rejects-out-of-range-point~1`
+`req~lookup-rejects-out-of-range-point~2`
 
 If a lookup's latitude or longitude is out of range,
-then the API SHALL reject it with HTTP status 400 without repeating the value.
+then the API SHALL reject it with HTTP status 422 without repeating the value.
 
 Covers: feat~pin-movement-location~1
 

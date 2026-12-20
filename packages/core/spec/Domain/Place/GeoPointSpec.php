@@ -35,7 +35,7 @@ final class GeoPointSpec extends ObjectBehavior
     }
 
     // The exact message also proves it carries no coordinate.
-    #[Trace('[utest->req~lookup-rejects-out-of-range-point~1]')]
+    #[Trace('[utest->req~lookup-rejects-out-of-range-point~2]')]
     public function it_rejects_a_latitude_out_of_range_without_echoing_it(): void
     {
         $this->beConstructedThrough('fromDegrees', [90.0001, 0.0]);
@@ -45,7 +45,7 @@ final class GeoPointSpec extends ObjectBehavior
         ], 'place.lookup.invalid'))->duringInstantiation();
     }
 
-    #[Trace('[utest->req~lookup-rejects-out-of-range-point~1]')]
+    #[Trace('[utest->req~lookup-rejects-out-of-range-point~2]')]
     public function it_rejects_a_longitude_out_of_range_without_echoing_it(): void
     {
         $this->beConstructedThrough('fromDegrees', [0.0, -180.5]);
