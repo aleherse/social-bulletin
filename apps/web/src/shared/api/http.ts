@@ -75,6 +75,7 @@ export async function readResource<T extends { id: string }>(response: Response)
 }
 
 /** Request options sending `attributes` as the JSON:API resource object of the given `type`. */
+// [impl->req~web-sends-json-api-resource-objects~1]
 export function jsonApiRequest(
   method: 'POST' | 'PATCH',
   type: string,

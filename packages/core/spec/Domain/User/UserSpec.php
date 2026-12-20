@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace spec\SocialBulletin\Core\Domain\User;
 
 use PhpSpec\ObjectBehavior;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use SocialBulletin\Core\Domain\User\InvalidEmailAddress;
 use SocialBulletin\Core\Domain\User\UserId;
 
@@ -23,6 +24,7 @@ final class UserSpec extends ObjectBehavior
         $this->email->shouldBe('new.user@example.com');
     }
 
+    #[Trace('[utest->req~email-stored-without-surrounding-whitespace~1]')]
     public function it_stores_the_email_without_surrounding_whitespace(): void
     {
         $this->beConstructedThrough('register', [UserId::from(self::ID), '  new.user@example.com  ']);
@@ -30,6 +32,7 @@ final class UserSpec extends ObjectBehavior
         $this->email->shouldBe('new.user@example.com');
     }
 
+    #[Trace('[utest->req~sign-in-rejects-invalid-email~1]')]
     public function it_rejects_a_blank_email(): void
     {
         $this->beConstructedThrough('register', [UserId::from(self::ID), '   ']);
@@ -38,6 +41,7 @@ final class UserSpec extends ObjectBehavior
             ->duringInstantiation();
     }
 
+    #[Trace('[utest->req~sign-in-rejects-invalid-email~1]')]
     public function it_rejects_a_malformed_email(): void
     {
         $this->beConstructedThrough('register', [UserId::from(self::ID), 'not-an-email']);

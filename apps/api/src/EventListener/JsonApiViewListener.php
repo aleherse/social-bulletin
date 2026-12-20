@@ -9,6 +9,7 @@ use App\Http\JsonApi;
 use League\Fractal\Manager;
 use League\Fractal\Resource\Collection;
 use League\Fractal\Resource\Item;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Event\ViewEvent;
@@ -25,6 +26,7 @@ final readonly class JsonApiViewListener
     ) {
     }
 
+    #[Trace('[impl->req~responses-are-json-api-documents~1]')]
     public function __invoke(ViewEvent $event): void
     {
         $jsonApi = $event->controllerArgumentsEvent?->getAttributes(JsonApiAttribute::class)[0] ?? null;

@@ -28,6 +28,7 @@ export function watchRealtime({ onNotification, onResync }: RealtimeWatch): () =
   let delay = FIRST_RETRY_MS;
   let connections = 0;
 
+  // [impl->req~web-reconnects-with-backoff~1]
   const retry = () => {
     if (stopped) {
       return;
@@ -65,6 +66,7 @@ export function watchRealtime({ onNotification, onResync }: RealtimeWatch): () =
         if (message.type === 'connection_ack') {
           // The connect ticket may be nearly spent by now; subscribing is authorised on its own.
           void (async () => {
+            // [impl->req~web-subscribes-to-ticket-channels~1]
             for (const channel of channels) {
               const { ticket: subscribeTicket } = await fetchRealtimeTicket();
               const id = crypto.randomUUID();

@@ -6,6 +6,7 @@ namespace App\Security;
 
 use App\Messenger\QueryBus;
 use SocialBulletin\Core\Application\User\Query\CurrentUserQuery;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\UserProviderInterface;
@@ -20,6 +21,7 @@ final class ApiUserProvider implements UserProviderInterface
     ) {
     }
 
+    #[Trace('[impl->req~token-for-removed-user-unauthorised~1]')]
     public function loadUserByIdentifier(string $identifier): UserInterface
     {
         $user = $this->queryBus->dispatch(new CurrentUserQuery($identifier));

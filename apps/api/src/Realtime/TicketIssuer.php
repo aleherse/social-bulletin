@@ -7,6 +7,7 @@ namespace App\Realtime;
 use Lexik\Bundle\JWTAuthenticationBundle\Encoder\JWTEncoderInterface;
 use SocialBulletin\Core\Application\Movement\Event\MovementChanged;
 use SocialBulletin\Core\Application\User\Model\User;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Uid\Uuid;
 
@@ -28,6 +29,9 @@ final readonly class TicketIssuer
     ) {
     }
 
+    #[Trace('[impl->req~ticket-issued-for-users-channels~1]')]
+    #[Trace('[impl->req~ticket-expires-after-60-seconds~1]')]
+    #[Trace('[impl->req~ticket-not-accepted-as-session~1]')]
     public function issue(User $user): RealtimeTicket
     {
         $issuedAt = new \DateTimeImmutable();

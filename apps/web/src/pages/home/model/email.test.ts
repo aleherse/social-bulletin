@@ -10,6 +10,7 @@ describe('isValidEmail', () => {
     },
   );
 
+  // [utest->req~sign-in-form-checks-email~1]
   it.each([
     '',
     '   ',

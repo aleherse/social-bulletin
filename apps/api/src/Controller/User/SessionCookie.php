@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller\User;
 
+use SocialBulletin\Core\Domain\Helper\Trace;
 use Symfony\Component\HttpFoundation\Cookie;
 
 final class SessionCookie
@@ -16,6 +17,7 @@ final class SessionCookie
     {
     }
 
+    #[Trace('[impl->req~sign-in-sets-session-cookie~1]')]
     public static function create(string $jwt): Cookie
     {
         // ADR-0011: the JWT travels only in an httpOnly cookie.

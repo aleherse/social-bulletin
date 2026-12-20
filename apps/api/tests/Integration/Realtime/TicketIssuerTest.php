@@ -8,6 +8,7 @@ use App\Realtime\TicketIssuer;
 use App\Tests\Integration\IntegrationTestCase;
 use Lexik\Bundle\JWTAuthenticationBundle\Encoder\JWTEncoderInterface;
 use SocialBulletin\Core\Application\User\Model\User;
+use SocialBulletin\Core\Domain\Helper\Trace;
 
 final class TicketIssuerTest extends IntegrationTestCase
 {
@@ -20,6 +21,8 @@ final class TicketIssuerTest extends IntegrationTestCase
         $this->user = new User((string) $this->signIn('author@example.com'), 'author@example.com');
     }
 
+    #[Trace('[itest->req~ticket-issued-for-users-channels~1]')]
+    #[Trace('[itest->req~ticket-not-accepted-as-session~1]')]
     public function testTheTicketNamesTheUserForTheRealtimeAudienceOnly(): void
     {
         $ticket = self::service(TicketIssuer::class)->issue($this->user);
@@ -30,6 +33,7 @@ final class TicketIssuerTest extends IntegrationTestCase
         self::assertArrayNotHasKey('username', $claims, 'A ticket must not authenticate an API request.');
     }
 
+    #[Trace('[itest->req~ticket-expires-after-60-seconds~1]')]
     public function testTheTicketExpiresWithinAMinute(): void
     {
         $ticket = self::service(TicketIssuer::class)->issue($this->user);
@@ -39,6 +43,7 @@ final class TicketIssuerTest extends IntegrationTestCase
         self::assertSame($claims['exp'], $ticket->expiresAt->getTimestamp());
     }
 
+    #[Trace('[itest->req~ticket-issued-for-users-channels~1]')]
     public function testItListsTheChannelsOfTheUser(): void
     {
         $ticket = self::service(TicketIssuer::class)->issue($this->user);

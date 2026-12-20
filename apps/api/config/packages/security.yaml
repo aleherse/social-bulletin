@@ -8,6 +8,7 @@ security:
             pattern: ^/(_profiler|_wdt|assets|build)/
             security: false
         public:
+            # [impl->req~stale-token-ignored-by-sign-in-and-logout~1]
             pattern: ^/api/(session|logout|wake|health|doc\.json)$
             security: false
         api:
@@ -19,4 +20,5 @@ security:
     access_control:
         # [impl->req~create-rejects-guest~1]
         # [impl->req~lookup-rejects-guest~1]
+        # [impl->req~ticket-rejects-guest~1]
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }

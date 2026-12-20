@@ -45,6 +45,7 @@ async function createDraft(page: Page, fields: MovementFields) {
 }
 
 // [etest->req~guest-sent-to-sign-in~1]
+// [etest->req~sign-in-returns-to-attempted-page~1]
 test('a guest is sent to sign in, then back to where they were going', async ({ page }) => {
   // ADR-0019: the route guard redirects and records the attempted path.
   await page.goto('/en/movements');
@@ -142,6 +143,7 @@ test('an author edits a draft before submitting it', async ({ page }) => {
 });
 
 // [etest->req~movement-change-refetches-movements~1]
+// [etest->req~web-subscribes-to-ticket-channels~1]
 test('a movement drafted in one window appears in the author’s other window without a reload', async ({
   browser,
   page,

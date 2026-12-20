@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace SocialBulletin\Core\Domain\User;
 
+use SocialBulletin\Core\Domain\Helper\Trace;
+
 final class User
 {
     /**
@@ -35,6 +37,8 @@ final class User
      *
      * @throws InvalidEmailAddress when the email is empty or malformed
      */
+    #[Trace('[impl->req~email-stored-without-surrounding-whitespace~1]')]
+    #[Trace('[impl->req~sign-in-rejects-invalid-email~1]')]
     public static function normaliseEmail(string $email): string
     {
         $email = trim($email);

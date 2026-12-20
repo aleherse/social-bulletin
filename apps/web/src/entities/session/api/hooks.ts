@@ -30,6 +30,7 @@ export function useLogout() {
   return useMutation({
     mutationFn: deleteSession,
     onSuccess: () => {
+      // [impl->req~logout-shows-sign-in-form~1]
       queryClient.setQueryData(currentUserKey, null);
     },
   });
