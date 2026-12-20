@@ -62,6 +62,34 @@ Covers: feat~realtime-notifications~1
 
 Needs: impl, atest
 
+## Publishing
+
+### A failed publish keeps the change
+
+`req~failed-publish-keeps-change~1`
+
+If publishing a notification fails,
+then the API SHALL complete the request that made the change.
+
+Comment:
+The change is stored before its notification is published, and no transaction spans both (ADR-0025),
+so failing the request would report a stored change as undone.
+
+Covers: feat~realtime-notifications~1
+
+Needs: impl, itest
+
+### A failed publish is logged
+
+`req~failed-publish-logged~1`
+
+If publishing a notification fails,
+then the API SHALL log an error naming the channel and the reason the publish failed.
+
+Covers: feat~realtime-notifications~1
+
+Needs: impl, itest
+
 ## Web app
 
 ### Open movement pages subscribe to the user's channels

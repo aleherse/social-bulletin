@@ -322,7 +322,7 @@ the API SHALL publish a `MovementChanged` notification with the change `created`
 
 Comment:
 As with submission, the movement is stored before the notification is published,
-and a failed publish is logged without undoing the creation.
+and a failed publish is logged without undoing the creation, as the realtime notifications feature requires.
 
 Covers: feat~propose-movement~1
 
