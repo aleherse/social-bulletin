@@ -1,39 +1,23 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: 2.4.0 → 2.5.0
-Bump rationale: MINOR — materially expanded guidance. Principle III now covers
-requirements as well as decisions and rules: `docs/specs/` is the source of
-truth for what the system does today (ADR-0032), every change to user-visible
-behaviour updates it in the same change (fixes included, though ADR-0031
-exempts them from Spec Kit), trace tags move with the behaviour they cover, and
-a feature is finished only once `/speckit-converge` has promoted its spec.
+Version change: 2.5.0 → 2.5.1
+Bump rationale: PATCH — location wording only; obligations unchanged.
+Principle III named `docs/specs/reqs/` as the home of promoted requirements.
+Each feature's `feat` and `req` items now share one file,
+`docs/specs/<area>/<feature>.md`, so the bullet names `docs/specs/`.
 
 Principles modified:
-  III. Decisions And Rules Are Written Down, Then Followed
-       → Decisions, Rules And Requirements Are Written Down, Then Followed
-       — three requirement bullets; rationale extended.
-Sections modified:
-  Testing Standards — "list all four" corrected to five (slip from 2.4.0).
-  Development Workflow & Quality Gates — `/speckit-converge` row added; the
-       merge gate names `live`, not `main`; story traceability is proven by
-       the OFT trace that `make ci` runs, not by review alone.
-
-Current principles:
-  I.   Tests Are First-Class Citizens (NON-NEGOTIABLE)
-  II.  Every Layer Is Tested In Its Own Tool
   III. Decisions, Rules And Requirements Are Written Down, Then Followed
-  IV.  Automated Gates Over Human Vigilance
-  V.   Code Explains Itself; Comments Are Exceptional
-
+       — promotion bullet points at `docs/specs/` instead of `docs/specs/reqs/`.
 Sections added: none
 Sections removed: none
 
 Templates and commands (not modified by this amendment; review separately):
-  ⚠ .specify/presets-src/social-bulletin — the converge project rules source
-     promotion findings to ADR-0032; they may also cite Constitution III.
-  ✅ .specify/templates/spec-template.md — no change; specs cite no principle titles
-  ✅ AGENTS.md (CLAUDE.md symlink) — no change; already describes docs/specs/
+  ✅ .specify/presets-src/social-bulletin — converge already writes to
+     `docs/specs/<area>/<feature>.md` (preset 1.5.5).
+  ✅ .specify/templates/*.md — no change; none names the requirements folder.
+  ✅ AGENTS.md (CLAUDE.md symlink) — no change; describes `docs/specs/` only.
 
 Standing note (from 2.0.0): dropping the original Principle III did not delete
 the rule from the project. The hexagonal boundary remains specified by ADR-0005
@@ -55,6 +39,7 @@ Deferred items:
 2.3.0 (2026-09-23): `make ci` becomes the merge gate; ADRs corrected in place.
 2.4.0 (2026-11-02): PHPUnit owns `apps/api` tests below HTTP; five suites.
 2.5.0 (2026-12-20): Principle III covers requirements in `docs/specs/`.
+2.5.1 (2026-12-20): Promoted requirements live anywhere under `docs/specs/`.
 -->
 
 # Social Bulletin Constitution
@@ -150,7 +135,7 @@ Test the rule once, low; test the journey end to end.
 - Code and tests that cover a requirement MUST carry its tag. A tag MUST move
   with the behaviour it traces and MUST NOT be removed to make the trace pass.
 - A feature is not finished until `/speckit-converge` has promoted its spec:
-  every functional requirement maps to a `req~…` in `docs/specs/reqs/` or
+  every functional requirement maps to a `req~…` in `docs/specs/` or
   states why it was not promoted.
 - Specification prose under `specs/` and `docs/` MUST use semantic line breaks
   so single-word edits produce single-line diffs.
@@ -277,4 +262,4 @@ violates a principle MUST be recorded in the plan's Complexity Tracking table
 with the simpler alternative that was rejected and why — an unjustified
 violation blocks merge.
 
-**Version**: 2.5.0 | **Ratified**: 2026-08-09 | **Last Amended**: 2026-12-20
+**Version**: 2.5.1 | **Ratified**: 2026-08-09 | **Last Amended**: 2026-12-20
