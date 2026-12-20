@@ -266,7 +266,5 @@ Needs: impl, utest, atest
 
 ## Not promoted
 
-- **FR-011, names for the United Kingdom**: a promise about the loaded place data, not the code;
-  the test fixtures hold only Spanish places.
 - **FR-012, the map data build** (`docker/map/check-places.sh` completing clipped boundaries from Overpass
   and failing when they are still missing): the build script has no test.

@@ -59,8 +59,8 @@ Geofabrik's Spain extract lacks parts of Spain's and Ceuta's boundaries, so the 
 
 ### Map data
 
-- `make map-data` SHALL run a `map` tools container (`docker/map/`) that downloads the Geofabrik extracts for Spain,
-  the Canary Islands and the United Kingdom, fetches Spain's and Ceuta's complete relations from the Overpass API,
+- `make map-data` SHALL run a `map` tools container (`docker/map/`) that downloads the Geofabrik extracts for Spain
+  and the Canary Islands, fetches Spain's and Ceuta's complete relations from the Overpass API,
   merges them with `osmium apply-changes` (the extracts overlap and come from different snapshots),
   and writes `docker/map/places/places.geojsonl`, one GeoJSON feature per line.
   `docker/map/check-places.sh` SHALL then fail the build unless España, Ceuta, Melilla and Illes Balears are present.
@@ -96,7 +96,7 @@ Geofabrik's Spain extract lacks parts of Spain's and Ceuta's boundaries, so the 
   OSM sees each author's IP address and the map view, including the area around a pin.
   Traffic beyond their usage policy means moving to a commercial tile provider or a caching proxy.
 - The build depends on Geofabrik and the Overpass API, and fails rather than ship without Spain's outlying boundaries.
-- Coverage is Spain and the United Kingdom; elsewhere the lookup answers `null`.
+- Coverage is Spain; elsewhere the lookup answers `null`.
   Widening it means wider extracts and a re-measured import, not a code change.
 - Map data goes stale until someone runs the workflow; OSM boundaries change slowly.
 - The OSM `name` tag is shown as-is, so a bilingual area appears with its bilingual name.
