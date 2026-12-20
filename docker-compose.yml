@@ -159,7 +159,7 @@ services:
       - .:/app
 
   # Traces docs/specs to the code and tests (`make req-trace`); never started by `make up`.
-  # The repository is read-only; only var/oft, where the HTML report goes, is writable.
+  # The repository is read-only: reports go to stdout, and the Makefile writes them.
   oft:
     build: docker/oft
     profiles: [tools]
@@ -169,7 +169,6 @@ services:
       TZ: UTC
     volumes:
       - .:/app:ro
-      - ./var/oft:/app/var/oft
 
   # Spec Kit's CLI (`make speckit`, scripts/speckit-upgrade); never started by `make up`.
   # It writes the installed preset, the agent skills and Spec Kit's state, so the repository is mounted read-write.

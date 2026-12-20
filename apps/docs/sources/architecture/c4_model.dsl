@@ -13,7 +13,7 @@ workspace "Social Bulletin" "C4 model of Social Bulletin: the single source of t
 
         bulletin = softwareSystem "Social Bulletin" "Lets members propose local movements and keeps everyone looking at them up to date." {
             web = container "Web app" "Single-page frontend in Feature-Sliced Design, served as a compiled bundle (apps/web)." "React, Vite, TypeScript" "Browser"
-            docs = container "Documentation site" "Static site rendering the OpenAPI, AsyncAPI, DBML and C4 documents (apps/docs)." "Node build, Scalar, AsyncAPI React, @dbml/core and Mermaid, Structurizr static export" "Browser"
+            docs = container "Documentation site" "Static site rendering the OpenAPI, AsyncAPI, DBML and C4 documents and the requirements trace (apps/docs)." "Node build, Scalar, AsyncAPI React, @dbml/core and Mermaid, Structurizr static export, OpenFastTrace" "Browser"
 
             api = container "API" "JSON:API over HTTP for commands and queries; publishes realtime notifications (apps/api with packages/core)." "PHP, Symfony, Bref on AWS Lambda" {
                 controllers = component "HTTP controllers" "Route each JSON:API request to a command or query, and map domain errors to status codes." "Symfony HttpKernel, apps/api/src/Controller and Http"

@@ -101,7 +101,8 @@ and `make docs-build` renders the first with Scalar to `apps/docs/dist/api/index
 the second to `apps/docs/dist/event/index.html`,
 the DBML schema browser to `apps/docs/dist/database/` (see below),
 the C4 model in `apps/docs/sources/architecture/c4_model.dsl` to `apps/docs/dist/architecture/` with Structurizr (ADR-0027),
-and a landing page linking all four to `apps/docs/dist/index.html`.
+the requirements trace in `apps/docs/sources/requirements/trace.html` to `apps/docs/dist/requirements/` (ADR-0032; `make requirements` regenerates it),
+and a landing page linking all five to `apps/docs/dist/index.html`.
 `make docs-c4-validate` validates that model on its own;
 a change that adds or removes an app, a data store or an external system updates it (`documentation-architecture-0001`).
 
