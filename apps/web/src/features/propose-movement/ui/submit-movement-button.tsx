@@ -1,7 +1,8 @@
 import { useSubmitMovement } from '@/entities/movement';
 import type { Movement } from '@/entities/movement';
 import { ApiError } from '@/shared/api';
-import { useTranslation } from '@/shared/i18n';
+import { apiErrorText, useTranslation } from '@/shared/i18n';
+import type { TFunction } from '@/shared/i18n';
 import { Button } from '@/shared/ui';
 
 export function SubmitMovementButton({ movement }: { movement: Movement }) {
@@ -13,7 +14,7 @@ export function SubmitMovementButton({ movement }: { movement: Movement }) {
     return null;
   }
 
-  const error = submitErrorMessage(submit.error, submit.isError, t('movements.form.requestFailed'));
+  const error = submitErrorMessage(t, submit.error, submit.isError);
 
   return (
     <div className="flex flex-col items-start gap-2">
@@ -34,10 +35,10 @@ export function SubmitMovementButton({ movement }: { movement: Movement }) {
   );
 }
 
-function submitErrorMessage(error: unknown, isError: boolean, fallback: string): string | null {
+function submitErrorMessage(t: TFunction, error: unknown, isError: boolean): string | null {
   if (error instanceof ApiError) {
-    return error.fieldErrors.description ?? error.message;
+    return apiErrorText(t, error.fieldErrors.description ?? error.message);
   }
 
-  return isError ? fallback : null;
+  return isError ? t('movements.form.requestFailed') : null;
 }

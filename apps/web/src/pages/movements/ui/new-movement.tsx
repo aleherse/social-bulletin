@@ -1,7 +1,8 @@
 import { useCreateMovement } from '@/entities/movement';
 import { MovementForm } from '@/features/propose-movement';
 import { ApiError } from '@/shared/api';
-import { useTranslation } from '@/shared/i18n';
+import { apiErrorText, useTranslation } from '@/shared/i18n';
+import type { TFunction } from '@/shared/i18n';
 import { Link, useNavigate } from '@/shared/routing';
 
 export function NewMovement() {
@@ -10,11 +11,7 @@ export function NewMovement() {
   const createMovement = useCreateMovement();
 
   const apiError = createMovement.error instanceof ApiError ? createMovement.error : null;
-  const serverError = formServerError(
-    apiError,
-    createMovement.isError,
-    t('movements.form.requestFailed'),
-  );
+  const serverError = formServerError(t, apiError, createMovement.isError);
 
   return (
     <>
@@ -41,11 +38,7 @@ export function NewMovement() {
 }
 
 /** The form owns field-level errors, so a server message is shown only when there are none. */
-function formServerError(
-  apiError: ApiError | null,
-  isError: boolean,
-  fallback: string,
-): string | null {
+function formServerError(t: TFunction, apiError: ApiError | null, isError: boolean): string | null {
   if (!isError) {
     return null;
   }
@@ -54,5 +47,5 @@ function formServerError(
     return null;
   }
 
-  return apiError?.message ?? fallback;
+  return apiError !== null ? apiErrorText(t, apiError.message) : t('movements.form.requestFailed');
 }

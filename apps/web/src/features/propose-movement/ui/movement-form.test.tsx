@@ -32,7 +32,7 @@ vi.mock('@/shared/geo/api/current-position.ts', async (importOriginal) => ({
 
 const HUELIN = { lat: 36.7033, lon: -4.4366 };
 
-function renderForm(initial?: Movement) {
+function renderForm(initial?: Movement, fieldErrors: Record<string, string> = {}) {
   const onSubmit = vi.fn();
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
@@ -43,7 +43,7 @@ function renderForm(initial?: Movement) {
           initial={initial}
           pending={false}
           serverError={null}
-          fieldErrors={{}}
+          fieldErrors={fieldErrors}
           onSubmit={onSubmit}
         />
       </QueryClientProvider>
@@ -93,6 +93,14 @@ beforeEach(() => {
 });
 
 describe('MovementForm', () => {
+  it('shows the text for each field error key the API sent', async () => {
+    renderForm(undefined, { title: 'movement.title.too_long', area: 'not.a.known_key' });
+
+    expect(await screen.findByText('The title is too long.')).toBeInTheDocument();
+    expect(screen.getByText('Something went wrong. Please try again.')).toBeInTheDocument();
+    expect(screen.queryByText('movement.title.too_long')).not.toBeInTheDocument();
+  });
+
   // [utest->req~form-requires-fields~1]
   it('requires title, category, area, and location before submitting', async () => {
     const { onSubmit } = renderForm();

@@ -85,5 +85,54 @@
       "black_power": "Black power",
       "cooperative": "Cooperative"
     }
+  },
+  "apiErrors": {
+    "unknown": "Something went wrong. Please try again.",
+    "error": {
+      "unauthorized": "Your session has expired. Please sign in again.",
+      "unsupported_media_type": "The request could not be read. Please try again.",
+      "malformed_json": "The request could not be read. Please try again.",
+      "invalid_resource_document": "The request could not be read. Please try again.",
+      "resource_mismatch": "The request does not match this resource."
+    },
+    "email": {
+      "blank": "Enter your email address.",
+      "invalid": "Enter a valid email address."
+    },
+    "movement": {
+      "invalid": "The movement is not valid.",
+      "not_found": "This movement was not found.",
+      "not_draft": "Only drafts can be changed.",
+      "title": {
+        "blank": "Enter a title.",
+        "too_long": "The title is too long."
+      },
+      "description": {
+        "too_long": "The description is too long.",
+        "required": "A description is required to propose the movement."
+      },
+      "category": {
+        "blank": "Choose a category.",
+        "unknown": "Choose one of the listed categories."
+      },
+      "area": {
+        "invalid": "Choose one of the listed areas."
+      },
+      "location": {
+        "blank": "Enter a location.",
+        "forbidden": "International movements have no location."
+      }
+    },
+    "place": {
+      "lookup": {
+        "invalid": "That place could not be looked up."
+      },
+      "point": {
+        "out_of_range": "That point is outside the map."
+      },
+      "area": {
+        "unsupported": "Places cannot be looked up for that area."
+      }
+    }
   }
 }

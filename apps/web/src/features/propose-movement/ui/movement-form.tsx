@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 
 import { AREAS, useCategories } from '@/entities/movement';
 import type { Area, Movement, MovementDraftInput } from '@/entities/movement';
-import { useTranslation } from '@/shared/i18n';
+import { apiErrorText, useTranslation } from '@/shared/i18n';
 import { Button, Input, Label, Select, Textarea } from '@/shared/ui';
 
 import { LocationPicker } from './location-picker.tsx';
@@ -12,6 +12,7 @@ interface MovementFormProps {
   initial?: Movement;
   pending: boolean;
   serverError: string | null;
+  /** Field name => API translation key. */
   fieldErrors: Record<string, string>;
   onSubmit: (input: MovementDraftInput) => void;
 }
@@ -35,7 +36,10 @@ export function MovementForm({
   // A found name only fills the field if the author has not typed since the pin.
   const editedSincePin = useRef(false);
 
-  const errors: Record<string, string> = { ...fieldErrors, ...localErrors };
+  const serverFieldErrors = Object.fromEntries(
+    Object.entries(fieldErrors).map(([field, key]) => [field, apiErrorText(t, key)]),
+  );
+  const errors: Record<string, string> = { ...serverFieldErrors, ...localErrors };
   // [impl->req~form-hides-location-for-international~1]
   // [impl->req~form-shows-map-for-local-area~1]
   // [impl->req~form-hides-map-for-international~1]
