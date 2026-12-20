@@ -15,6 +15,7 @@ use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use SocialBulletin\Core\Application\User\Command\SignInCommand;
 use SocialBulletin\Core\Application\User\Model\User;
 use SocialBulletin\Core\Application\User\Query\CurrentUserQuery;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Webmozart\Assert\Assert;
@@ -31,6 +32,7 @@ final readonly class SignInController
     /**
      * @param array<string, mixed> $payload
      */
+    #[Trace('[api->req~sign-in-registers-new-email~1]')]
     #[JsonApi(UserTransformer::class, 'users')]
     #[Route('/api/session', name: 'api_session_create', methods: ['POST'])]
     public function __invoke(Request $request, #[JsonApiPayload('sessions', SignInCommand::class)] array $payload): User

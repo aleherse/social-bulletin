@@ -2,6 +2,7 @@ import { useMovementChanges } from '@/entities/movement';
 import { Outlet } from '@/shared/routing';
 
 export function MovementsLayout() {
+  // [impl->req~web-subscribes-to-ticket-channels~1]
   useMovementChanges();
 
   return (

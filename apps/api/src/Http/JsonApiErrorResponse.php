@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http;
 
+use SocialBulletin\Core\Domain\Helper\Trace;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 /**
@@ -14,6 +15,7 @@ final class JsonApiErrorResponse
     /**
      * @param array<string, string> $fieldErrors request field => detail, each reported with a source pointer
      */
+    #[Trace('[impl->req~errors-are-json-api-documents~1]')]
     public static function create(int $status, string $title, array $fieldErrors = []): JsonResponse
     {
         $errors = [];

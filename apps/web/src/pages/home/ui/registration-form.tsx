@@ -33,6 +33,7 @@ export function RegistrationForm() {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
+    // [impl->req~sign-in-form-checks-email~1]
     if (!isValidEmail(email)) {
       setValidationError(t('home.form.invalidEmail'));
 
@@ -43,6 +44,7 @@ export function RegistrationForm() {
     createSession.mutate(email.trim(), {
       onSuccess: () => {
         // ADR-0019: a guard sent the visitor here, so return them to where they were going.
+        // [impl->req~sign-in-returns-to-attempted-page~1]
         const next = searchParams.get('next');
 
         if (next !== null) {
@@ -85,6 +87,7 @@ export function RegistrationForm() {
   );
 }
 
+// [impl->req~sign-in-form-shows-api-error~1]
 function sessionErrorMessage(t: TFunction, error: unknown, isError: boolean): string | null {
   if (!isError) {
     return null;

@@ -8,6 +8,7 @@ use App\Controller\User\SessionCookie;
 use App\Security\ApiUser;
 use Lexik\Bundle\JWTAuthenticationBundle\Exception\JWTDecodeFailureException;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
@@ -28,6 +29,7 @@ final readonly class SessionCookieRefreshListener
     ) {
     }
 
+    #[Trace('[impl->req~session-renewed-under-20-minutes~1]')]
     public function __invoke(ResponseEvent $event): void
     {
         $request = $event->getRequest();
@@ -66,6 +68,7 @@ final readonly class SessionCookieRefreshListener
         return $event->getRequest()->attributes->has(SessionCookieListener::TOKEN_ATTRIBUTE);
     }
 
+    #[Trace('[impl->req~session-kept-over-20-minutes~1]')]
     private function expiresSoon(string $jwt): bool
     {
         try {

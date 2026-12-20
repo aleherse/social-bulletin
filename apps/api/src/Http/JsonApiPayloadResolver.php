@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Http\Attribute\JsonApiPayload;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
@@ -20,6 +21,10 @@ final readonly class JsonApiPayloadResolver implements ValueResolverInterface
      *
      * @throws InvalidJsonApiRequest when the body is not a resource document of the expected type
      */
+    #[Trace('[impl->req~request-rejects-other-media-type~1]')]
+    #[Trace('[impl->req~request-rejects-malformed-json~1]')]
+    #[Trace('[impl->req~request-rejects-non-resource-document~1]')]
+    #[Trace('[impl->req~request-rejects-resource-mismatch~1]')]
     public function resolve(Request $request, ArgumentMetadata $argument): iterable
     {
         $payload = $argument->getAttributes(JsonApiPayload::class, ArgumentMetadata::IS_INSTANCEOF)[0] ?? null;

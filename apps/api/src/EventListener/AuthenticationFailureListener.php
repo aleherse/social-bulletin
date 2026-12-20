@@ -7,6 +7,7 @@ namespace App\EventListener;
 use App\Http\JsonApiErrorResponse;
 use Lexik\Bundle\JWTAuthenticationBundle\Event\JWTFailureEventInterface;
 use Lexik\Bundle\JWTAuthenticationBundle\Events;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -18,6 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 #[AsEventListener(event: Events::JWT_EXPIRED)]
 final readonly class AuthenticationFailureListener
 {
+    #[Trace('[impl->req~request-without-session-unauthorised~1]')]
     public function __invoke(JWTFailureEventInterface $event): void
     {
         $event->setResponse(JsonApiErrorResponse::create(Response::HTTP_UNAUTHORIZED, 'error.unauthorized'));

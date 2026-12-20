@@ -3,6 +3,8 @@ Feature: Realtime tickets
   As a signed-in user
   I need a short-lived ticket to subscribe to my realtime channels
 
+  # [atest->req~ticket-issued-for-users-channels~1]
+  # [atest->req~responses-are-json-api-documents~1]
   Scenario: A signed-in user is issued a ticket
     When I send a POST request to "/api/session" with body:
       """
@@ -18,6 +20,7 @@ Feature: Realtime tickets
     And the JSON at "data.attributes.endpoint" should not be empty
     And the JSON at "data.attributes.channels" should have 1 items
 
+  # [atest->req~ticket-rejects-guest~1]
   Scenario: A visitor is refused a ticket
     When I send a POST request to "/api/realtime-tickets"
     Then the response status code should be 401

@@ -83,6 +83,7 @@ describe('JSON:API client', () => {
     });
   });
 
+  // [utest->req~web-sends-json-api-resource-objects~1]
   it('sends attributes as a JSON:API resource object', () => {
     const init = jsonApiRequest('PATCH', 'movements', { title: 'Save the Bees' });
 

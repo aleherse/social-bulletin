@@ -12,6 +12,8 @@ export function HomePage() {
 
   let content: ReactNode;
 
+  // [impl->req~home-shows-sign-in-form-without-session~1]
+  // [impl->req~home-greets-signed-in-user~1]
   if (currentUser.isPending) {
     content = <p className="text-sm text-muted-foreground">{t('home.loading')}</p>;
   } else if (currentUser.data) {

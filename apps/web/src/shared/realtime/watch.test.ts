@@ -110,6 +110,7 @@ describe('watchRealtime', () => {
     expect(socket.sent).toEqual([{ type: 'connection_init' }]);
   });
 
+  // [utest->req~web-subscribes-to-ticket-channels~1]
   it('subscribes to every channel of the ticket with a ticket of its own', async () => {
     watchRealtime({ onNotification: vi.fn(), onResync: vi.fn() });
     const socket = await connected();
@@ -135,6 +136,7 @@ describe('watchRealtime', () => {
     expect(onNotification).toHaveBeenCalledWith(CHANNEL, { change: 'created', movementId: 'm-1' });
   });
 
+  // [utest->req~web-reconnects-with-backoff~1]
   it('asks for a resync only once it is subscribed again after losing the connection', async () => {
     const onResync = vi.fn();
     watchRealtime({ onNotification: vi.fn(), onResync });
@@ -153,6 +155,7 @@ describe('watchRealtime', () => {
     expect(second.sent[1]).toMatchObject({ authorization: { Authorization: 'ticket-4' } });
   });
 
+  // [utest->req~web-reconnects-with-backoff~1]
   it('keeps retrying, backing off, while no ticket can be issued', async () => {
     vi.mocked(fetchRealtimeTicket).mockRejectedValue(new Error('offline'));
     watchRealtime({ onNotification: vi.fn(), onResync: vi.fn() });
