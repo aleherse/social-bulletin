@@ -156,7 +156,7 @@ docs-lint: ## Validate apps/docs/sources/api/openapi.json with Redocly, asyncapi
 	$(RUN_NODE) npm run lint --prefix /app/apps/docs
 
 .PHONY: docs-build
-docs-build: ## Render the docs landing page, openapi.json (Scalar, /api/), asyncapi.json (AsyncAPI, /event/), schema.dbml (DBML diagram, /database/) and the C4 model (Structurizr, /architecture/) into apps/docs/dist
+docs-build: ## Render the docs landing page, openapi.json (Scalar, /api/), asyncapi.json (AsyncAPI, /event/), schema.dbml (DBML diagram, /database/), the C4 model (Structurizr, /architecture/) and trace.html (OpenFastTrace report, /requirements/) into apps/docs/dist
 	$(RUN_NODE) npm run build --prefix /app/apps/docs
 	+@$(MAKE) docs-c4-export
 
@@ -192,11 +192,24 @@ OFT_INPUTS := docs/specs \
 	packages/core/spec apps/api/tests apps/api/features \
 	apps/web/src apps/web/e2e
 
+# OFT exits non-zero on a broken trace but still prints the whole report, so the
+# report is judged by its content: req-trace decides whether the trace is clean.
+REQ_REPORT := apps/docs/sources/requirements/trace.html
+REQ_REPORT_DUMP = $(OFT) trace --output-format html $(OFT_INPUTS)
+
+.PHONY: requirements
+requirements: ## Regenerate apps/docs/sources/requirements/trace.html, the OpenFastTrace HTML report of docs/specs
+	@mkdir -p $(dir $(REQ_REPORT))
+	@{ $(REQ_REPORT_DUMP) || true; } > $(REQ_REPORT).tmp && grep -q '</html>' $(REQ_REPORT).tmp \
+		&& mv $(REQ_REPORT).tmp $(REQ_REPORT) \
+		|| { rm -f $(REQ_REPORT).tmp; echo "make requirements: OpenFastTrace produced no report"; exit 1; }
+
+.PHONY: requirements-check
+requirements-check: ## Check apps/docs/sources/requirements/trace.html matches the trace (whole project only: it judges the generated report)
+	@{ $(REQ_REPORT_DUMP) || true; } | cmp -s $(REQ_REPORT) - || { echo "$(REQ_REPORT) is stale: run 'make requirements' and commit it"; exit 1; }
+
 .PHONY: req-trace
-req-trace: ## Trace docs/specs to the code and tests with OpenFastTrace; writes var/oft/trace.html and fails unless the trace is clean (whole project only: it judges the trace)
-	@mkdir -p var/oft
-	@$(OFT) trace --output-format html --output-file var/oft/trace.html $(OFT_INPUTS) || true
-	@echo "HTML report: var/oft/trace.html"
+req-trace: ## Trace docs/specs to the code and tests with OpenFastTrace; fails unless the trace is clean (whole project only: it judges the trace)
 	@$(OFT) trace --color-scheme black_and_white $(OFT_INPUTS)
 
 .PHONY: shell
@@ -339,14 +352,15 @@ GATE := $(GATE_ENV) $(MAKE)
 # lists them from here.
 # - prepare: images and dependencies every later stage runs on.
 # - cheap:   no service, build or suite; run together, every failure reported.
-#            The linters plus req-trace, which `make lint` leaves out (it starts a JVM).
+#            The linters plus req-trace and requirements-check, which `make lint`
+#            leaves out (they start a JVM).
 # - build:   unit suites, the production bundle and the database snapshot, in parallel.
 # - suites:  the database-backed checks and suites, one after the other: the
 #            schema check reads the migrated database, and the suites restore
 #            the same snapshot into the same database.
 GATE_PREPARE := images deps
 LINT_CHECKS := php-deptrac php-stan php-ecs openapi-check asyncapi-check docs-lint docs-c4-validate web-tsc web-eslint web-knip web-prettier infra-tsc
-GATE_CHEAP := $(LINT_CHECKS) req-trace
+GATE_CHEAP := $(LINT_CHECKS) req-trace requirements-check
 GATE_BUILD := php-unit web-unit infra-test realtime-test web-build docs-build db
 GATE_SUITES := schema-check api-integration api-tests web-e2e-run
 GATE_STAGES := $(GATE_PREPARE) $(GATE_CHEAP) $(GATE_BUILD) $(GATE_SUITES)

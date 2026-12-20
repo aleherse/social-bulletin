@@ -116,7 +116,8 @@ Where each kind of tag goes is in [`docs/rules/documentation/tracing.md`](../rul
 
 | Command              | Does                                                                                       |
 |----------------------|--------------------------------------------------------------------------------------------|
-| `make req-trace`     | Runs OFT (`docker/oft`, the `oft` service under the `tools` profile): writes `var/oft/trace.html`, prints the plain report and exits non-zero unless the trace is clean; part of `make ci` |
+| `make req-trace`     | Runs OFT (`docker/oft`, the `oft` service under the `tools` profile): prints the plain report and exits non-zero unless the trace is clean; part of `make ci` |
+| `make requirements`  | Regenerates `apps/docs/sources/requirements/trace.html`, the HTML report served at `/requirements/` of the docs site; `make requirements-check`, part of `make ci`, fails when it is stale, which moving a tagged line is enough for |
 | `make openapi-check` | Regenerates `openapi.json` from the attributes and fails if the committed file differs      |
 | `make asyncapi-check`| Regenerates `asyncapi.json` from `asyncapi.yaml` and the notification classes and fails if it differs |
 
@@ -173,7 +174,8 @@ not ok [ in:  5 /  5 ✔ | out:  1 /  1 ✔ ] req~submit-hides-other-users-movem
 - `not ok (transitive)` on the `feat` means one of its requirements has a defect.
 - The last line totals the items and defects.
 
-`var/oft/trace.html` shows the same trace, browsable, with every item's links.
+The HTML report at `/requirements/` of the docs site (`make requirements` regenerates it) shows the same trace,
+browsable, with every item's links.
 
 ## Open decisions
 

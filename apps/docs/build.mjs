@@ -1,5 +1,6 @@
 // Renders the documentation site into dist/ from sources/: a landing page at /, openapi.json with Scalar at /api/,
-// asyncapi.json with the AsyncAPI React component at /event/ and the schema.dbml browser at /database/.
+// asyncapi.json with the AsyncAPI React component at /event/, the schema.dbml browser at /database/ and the OpenFastTrace
+// report, trace.html, at /requirements/.
 // Each page loads its own copy of its bundle, or none, so the site works offline and needs no CDN. `make docs-c4-export` then adds the C4 model at /architecture/,
 // which needs the Structurizr container rather than Node (ADR-0027).
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -19,6 +20,10 @@ await rm('dist', { recursive: true, force: true });
 await mkdir('dist/api', { recursive: true });
 await mkdir('dist/event', { recursive: true });
 await mkdir('dist/database/vendor', { recursive: true });
+await mkdir('dist/requirements', { recursive: true });
+
+// OpenFastTrace writes one self-contained page, its styles and scripts inline.
+await cp('sources/requirements/trace.html', 'dist/requirements/index.html');
 
 await cp(scalarBrowser, 'dist/api/scalar', {
   recursive: true,
@@ -142,6 +147,12 @@ const documents = [
     name: 'Architecture',
     title: 'C4 model',
     description: 'System context, containers and the API components, from apps/docs/sources/architecture/c4_model.dsl.',
+  },
+  {
+    href: './requirements/',
+    name: 'Requirements',
+    title: 'Requirements trace',
+    description: 'Each requirement in docs/specs, traced with OpenFastTrace to the code and tests that cover it, from apps/docs/sources/requirements/trace.html.',
   },
 ];
 
