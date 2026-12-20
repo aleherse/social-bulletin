@@ -3,7 +3,7 @@ export interface SessionUser {
   email: string;
 }
 
-/** API rejected the session request; `message` is already translated by the backend. */
+/** API rejected the session request; `message` is a translation key for `apiErrorText`. */
 export class SessionError extends Error {}
 
 import { apiRequest as request, jsonApiRequest, readApiError, readResource } from './http.ts';

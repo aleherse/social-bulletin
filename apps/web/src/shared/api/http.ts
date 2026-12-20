@@ -11,7 +11,10 @@ interface ApiErrorBody {
   errors?: JsonApiError[];
 }
 
-/** API rejected the request; `message` and `fieldErrors` come from a JSON:API error document, already translated. */
+/**
+ * API rejected the request; `message` and `fieldErrors` come from a JSON:API error document
+ * and hold translation keys, which `apiErrorText` from `shared/i18n` turns into text.
+ */
 export class ApiError extends Error {
   readonly status: number;
   readonly fieldErrors: Record<string, string>;

@@ -3,7 +3,8 @@ import type { FormEvent } from 'react';
 
 import { useCreateSession } from '@/entities/session';
 import { SessionError } from '@/shared/api';
-import { useTranslation } from '@/shared/i18n';
+import { apiErrorText, useTranslation } from '@/shared/i18n';
+import type { TFunction } from '@/shared/i18n';
 import { useNavigate, useSearchParams } from '@/shared/routing';
 import {
   Button,
@@ -26,11 +27,7 @@ export function RegistrationForm() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  const serverError = sessionErrorMessage(
-    createSession.error,
-    createSession.isError,
-    t('home.form.requestFailed'),
-  );
+  const serverError = sessionErrorMessage(t, createSession.error, createSession.isError);
   const errorMessage = validationError ?? serverError;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -88,10 +85,12 @@ export function RegistrationForm() {
   );
 }
 
-function sessionErrorMessage(error: unknown, isError: boolean, fallback: string): string | null {
+function sessionErrorMessage(t: TFunction, error: unknown, isError: boolean): string | null {
   if (!isError) {
     return null;
   }
 
-  return error instanceof SessionError ? error.message : fallback;
+  return error instanceof SessionError
+    ? apiErrorText(t, error.message)
+    : t('home.form.requestFailed');
 }

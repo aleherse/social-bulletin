@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { useMovement, useUpdateMovement } from '@/entities/movement';
 import { MovementForm } from '@/features/propose-movement';
 import { ApiError } from '@/shared/api';
-import { useTranslation } from '@/shared/i18n';
+import { apiErrorText, useTranslation } from '@/shared/i18n';
+import type { TFunction } from '@/shared/i18n';
 import { Link, useNavigate, useParams } from '@/shared/routing';
 
 export function EditMovement() {
@@ -15,11 +16,7 @@ export function EditMovement() {
   const updateMovement = useUpdateMovement();
 
   const apiError = updateMovement.error instanceof ApiError ? updateMovement.error : null;
-  const serverError = formServerError(
-    apiError,
-    updateMovement.isError,
-    t('movements.form.requestFailed'),
-  );
+  const serverError = formServerError(t, apiError, updateMovement.isError);
 
   let body: ReactNode;
 
@@ -67,11 +64,7 @@ export function EditMovement() {
 }
 
 /** The form owns field-level errors, so a server message is shown only when there are none. */
-function formServerError(
-  apiError: ApiError | null,
-  isError: boolean,
-  fallback: string,
-): string | null {
+function formServerError(t: TFunction, apiError: ApiError | null, isError: boolean): string | null {
   if (!isError) {
     return null;
   }
@@ -80,5 +73,5 @@ function formServerError(
     return null;
   }
 
-  return apiError?.message ?? fallback;
+  return apiError !== null ? apiErrorText(t, apiError.message) : t('movements.form.requestFailed');
 }

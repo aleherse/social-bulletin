@@ -56,8 +56,8 @@ describe('SubmitMovementButton', () => {
 
   it('shows the description error when the draft cannot be proposed yet', async () => {
     vi.mocked(submitMovement).mockRejectedValue(
-      new ApiError('The movement is not valid.', 400, {
-        description: 'A description is required to propose the movement.',
+      new ApiError('movement.invalid', 400, {
+        description: 'movement.description.required',
       }),
     );
 
