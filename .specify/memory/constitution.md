@@ -1,42 +1,39 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: 2.3.0 → 2.4.0
-Bump rationale: MINOR — materially expanded guidance. ADR-0013 (amended) adds
-PHPUnit for `apps/api` integration tests that need the kernel and the database
-but no HTTP request (repositories, providers, bus wiring, event publishing);
-Behat keeps the HTTP contract only. There are now five suites, and PHPUnit
-restores the DSLR snapshot like Behat does, through one `DatabaseSnapshot`
-(rules test-integration-0002 and test-integration-0003).
+Version change: 2.4.0 → 2.5.0
+Bump rationale: MINOR — materially expanded guidance. Principle III now covers
+requirements as well as decisions and rules: `docs/specs/` is the source of
+truth for what the system does today (ADR-0032), every change to user-visible
+behaviour updates it in the same change (fixes included, though ADR-0031
+exempts them from Spec Kit), trace tags move with the behaviour they cover, and
+a feature is finished only once `/speckit-converge` has promoted its spec.
 
 Principles modified:
-  II.  Every Layer Is Tested In Its Own Tool — new tool-table row; the pyramid
-       routes below-HTTP cases to PHPUnit.
-  IV.  Automated Gates Over Human Vigilance — snapshot restore covers PHPUnit.
+  III. Decisions And Rules Are Written Down, Then Followed
+       → Decisions, Rules And Requirements Are Written Down, Then Followed
+       — three requirement bullets; rationale extended.
 Sections modified:
-  Testing Standards — suite entrypoints list `make api-integration`; five suites.
+  Testing Standards — "list all four" corrected to five (slip from 2.4.0).
+  Development Workflow & Quality Gates — `/speckit-converge` row added; the
+       merge gate names `live`, not `main`; story traceability is proven by
+       the OFT trace that `make ci` runs, not by review alone.
 
 Current principles:
   I.   Tests Are First-Class Citizens (NON-NEGOTIABLE)
   II.  Every Layer Is Tested In Its Own Tool
-  III. Decisions And Rules Are Written Down, Then Followed
+  III. Decisions, Rules And Requirements Are Written Down, Then Followed
   IV.  Automated Gates Over Human Vigilance
   V.   Code Explains Itself; Comments Are Exceptional
 
 Sections added: none
 Sections removed: none
 
-Templates requiring updates:
-  ✅ .specify/templates/plan-template.md     — layer/tool mapping and layers table
-     gain the PHPUnit row
-  ✅ README.md, specs/001-propose-movement/quickstart.md — five suites
-  ✅ .specify/templates/spec-template.md     — no change; specs cite no principle
-     titles
-  ✅ .specify/templates/tasks-template.md    — layer-to-tool mapping names PHPUnit
-  ✅ .claude/skills/speckit-analyze/SKILL.md — no change; reads principles from
-     this file rather than naming them
-  ✅ .claude/skills/speckit-implement/SKILL.md — no change; no principle titles cited
-  ✅ AGENTS.md (CLAUDE.md symlink)           — no change; defers to this file
+Templates and commands (not modified by this amendment; review separately):
+  ⚠ .specify/presets-src/social-bulletin — the converge project rules source
+     promotion findings to ADR-0032; they may also cite Constitution III.
+  ✅ .specify/templates/spec-template.md — no change; specs cite no principle titles
+  ✅ AGENTS.md (CLAUDE.md symlink) — no change; already describes docs/specs/
 
 Standing note (from 2.0.0): dropping the original Principle III did not delete
 the rule from the project. The hexagonal boundary remains specified by ADR-0005
@@ -57,6 +54,7 @@ Deferred items:
 2.2.1 (2026-08-25): Principle III retitled to name rules alongside decisions.
 2.3.0 (2026-09-23): `make ci` becomes the merge gate; ADRs corrected in place.
 2.4.0 (2026-11-02): PHPUnit owns `apps/api` tests below HTTP; five suites.
+2.5.0 (2026-12-20): Principle III covers requirements in `docs/specs/`.
 -->
 
 # Social Bulletin Constitution
@@ -134,7 +132,7 @@ the opposite failure is just as real: an end-to-end suite that re-litigates
 every validation rule is slow, brittle, and buries the journeys that matter.
 Test the rule once, low; test the journey end to end.
 
-### III. Decisions And Rules Are Written Down, Then Followed
+### III. Decisions, Rules And Requirements Are Written Down, Then Followed
 
 - Structural changes MUST be checked against `docs/decisions/` first; diverging
   from an accepted ADR means correcting that ADR in the same change, not a quiet exception.
@@ -143,12 +141,26 @@ Test the rule once, low; test the journey end to end.
 - A decision worth repeating — a review correction, a convention set by a diff —
   MUST be distilled into `docs/rules/` rather than left for the next
   contributor to rediscover.
+- `docs/specs/` is the source of truth for what the system does today;
+  `specs/` records past intent only. A change to user-visible behaviour MUST
+  update the requirements it affects in the same change — fixes included, even
+  though ADR-0031 exempts them from Spec Kit. A reworded requirement MUST get a
+  new revision, and every tag pointing at the old one MUST be checked and
+  updated (ADR-0032).
+- Code and tests that cover a requirement MUST carry its tag. A tag MUST move
+  with the behaviour it traces and MUST NOT be removed to make the trace pass.
+- A feature is not finished until `/speckit-converge` has promoted its spec:
+  every functional requirement maps to a `req~…` in `docs/specs/reqs/` or
+  states why it was not promoted.
 - Specification prose under `specs/` and `docs/` MUST use semantic line breaks
   so single-word edits produce single-line diffs.
 
 **Rationale**: Undocumented conventions are relearned by every contributor, and
 agents rediscover them by guessing. Writing them down once is cheaper than
-enforcing them forever in review.
+enforcing them forever in review. Behaviour is no different: a spec archived
+under `specs/` says what was intended, not what exists, and without one current,
+traced statement of the system's behaviour every contributor reconstructs it
+from the code.
 
 ### IV. Automated Gates Over Human Vigilance
 
@@ -219,7 +231,7 @@ frontend first so journeys always run against the compiled bundle nginx serves.
 
 **Suite entrypoints**: `make php-unit`, `make api-integration`, `make api-tests`,
 `make web-unit`, `make web-e2e`; `make tests` runs all five. Any document listing "how to run the
-tests" MUST list all four or explain the omission.
+tests" MUST list all five or explain the omission.
 
 ## Development Workflow & Quality Gates
 
@@ -232,13 +244,15 @@ Tests are considered at each Spec Kit stage. Each stage carries an obligation:
 | `/speckit-tasks`  | Emit explicit test tasks per layer, ordered before their implementation |
 | `/speckit-implement` | Write tests first, observe them fail, then implement                |
 | `/speckit-analyze`| Flag any layer touched by the plan with no corresponding test task     |
+| `/speckit-converge` | Promote every FR into `docs/specs/`, each requirement traced to its tests |
 
-Before a feature branch merges to `main`:
+Before a feature branch merges to `live`:
 
 - `make ci`, the full gate CI also runs (ADR-0015), MUST pass.
 - The pull request description MUST name the gate that ran and what it ran over.
 - Every user story in the spec MUST be traceable to at least one test that
-  fails if the story regresses.
+  fails if the story regresses, through the requirements it was promoted into:
+  the OFT trace `make ci` runs (`make req-trace`) MUST report no defects.
 
 ## Governance
 
@@ -263,4 +277,4 @@ violates a principle MUST be recorded in the plan's Complexity Tracking table
 with the simpler alternative that was rejected and why — an unjustified
 violation blocks merge.
 
-**Version**: 2.4.0 | **Ratified**: 2026-08-09 | **Last Amended**: 2026-11-02
+**Version**: 2.5.0 | **Ratified**: 2026-08-09 | **Last Amended**: 2026-12-20
