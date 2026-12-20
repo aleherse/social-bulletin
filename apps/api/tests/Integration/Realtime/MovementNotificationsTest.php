@@ -8,6 +8,9 @@ use App\Messenger\CommandBus;
 use App\Realtime\PublishFailed;
 use App\Tests\Integration\IntegrationTestCase;
 use App\Tests\Support\RecordingHttpClient;
+use App\Tests\Support\RecordingLogger;
+use Doctrine\DBAL\Connection;
+use Psr\Log\LogLevel;
 use SocialBulletin\Core\Application\Movement\Command\CreateMovementCommand;
 use SocialBulletin\Core\Application\Movement\Command\SubmitMovementCommand;
 use SocialBulletin\Core\Application\Movement\Command\UpdateMovementCommand;
@@ -104,16 +107,33 @@ final class MovementNotificationsTest extends IntegrationTestCase
         self::assertSame(hash_hmac('sha256', $stringToSign, $key), $signature);
     }
 
-    public function testARejectedPublishSaysWhatAppSyncAnswered(): void
+    public function testARejectedPublishIsLoggedWithWhatAppSyncAnswered(): void
     {
         $this->http->respondWith(400, '{"errors":[{"errorType":"BadRequestException","message":"channel is not valid"}]}');
-
-        $this->expectException(PublishFailed::class);
-        $this->expectExceptionMessageMatches('/400.*channel is not valid/s');
 
         self::service(CommandBus::class)->dispatch(
             CreateMovementCommand::fromPayload($this->payload(), (string) $this->authorId),
         );
+
+        $failure = $this->loggedFailure();
+        self::assertSame('/users/'.$this->authorId.'/movements', $failure['context']['channel']);
+        self::assertInstanceOf(PublishFailed::class, $failure['context']['exception']);
+        self::assertMatchesRegularExpression('/400.*channel is not valid/s', $failure['context']['exception']->getMessage());
+    }
+
+    #[Trace('[itest->req~submit-notifies-author~1]')]
+    public function testAFailedPublishLeavesTheSubmissionInPlace(): void
+    {
+        $command = CreateMovementCommand::fromPayload($this->payload(), (string) $this->authorId);
+        self::service(CommandBus::class)->dispatch($command);
+        $this->http->respondWith(503, 'Service Unavailable');
+
+        self::service(CommandBus::class)->dispatch(
+            new SubmitMovementCommand((string) $command->id, (string) $this->authorId),
+        );
+
+        $this->loggedFailure();
+        self::assertSame('proposed', $this->statusOf((string) $command->id));
     }
 
     public function testThePublishRequestIsSignedForAppSync(): void
@@ -144,6 +164,30 @@ final class MovementNotificationsTest extends IntegrationTestCase
                 'movementId' => $movementId,
             ],
             json_decode($body['events'][0], true, flags: \JSON_THROW_ON_ERROR),
+        );
+    }
+
+    /**
+     * @return array{level: mixed, message: string, context: array<mixed>}
+     */
+    private function loggedFailure(): array
+    {
+        foreach (self::service(RecordingLogger::class)->records() as $record) {
+            if (LogLevel::ERROR === $record['level'] && 'The realtime notification was not published.' === $record['message']) {
+                return $record;
+            }
+        }
+
+        self::fail('The failed publish was not logged.');
+    }
+
+    private function statusOf(string $movementId): string
+    {
+        return (string) self::service(Connection::class)->fetchOne(
+            'SELECT status FROM bulletin.movements WHERE id = :id',
+            [
+                'id' => $movementId,
+            ],
         );
     }
 
