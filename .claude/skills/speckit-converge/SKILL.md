@@ -7,7 +7,7 @@ compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: github-spec-kit
   source: preset:social-bulletin
-  version: 1.5.4
+  version: 1.5.5
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -307,7 +307,7 @@ check that the feature's behaviour in that layer is proven in the tool and locat
 
 Principle III makes promotion part of finishing a feature: it is the last piece of work, so check it only when nothing above, or upstream, finds a gap.
 Every functional requirement (`FR-NNN`) in `spec.md` must end with `→ req~name~N`
-(several separated by commas, each an item in `docs/specs/reqs/`)
+(several separated by commas, each an item in `docs/specs/`)
 or `→ not promoted: <reason>` (e.g. dropped during clarification, or covered by another FR).
 Each FR that ends with neither, or names a requirement that does not exist, is a `missing` finding sourced `Constitution III, ADR-0032`,
 and so is a fully mapped spec whose `**Status**` is not yet `Implemented`.
@@ -322,11 +322,11 @@ and so is a fully mapped spec whose `**Status**` is not yet `Implemented`.
 
 For `Constitution III, ADR-0032` findings, emit these tasks in order, each following `docs/specs/README.md`:
 
-1. Write each unmapped FR's requirements in `docs/specs/reqs/<feature>.md`:
+1. Write each unmapped FR's requirements in the feature's file, `docs/specs/<area>/<feature>.md`:
    one EARS sentence per system, with SHALL or SHALL NOT where the FR says MUST or MUST NOT,
    and `Needs:` listing only the artifact types whose code and tests exist.
-   Add the feature's `feat` item to `docs/specs/features/<feature>.md` when it has none.
-   E.g. `- [ ] T051 Write req~submit-rejects-non-draft~1 in docs/specs/reqs/submit-movement.md per FR-004, Constitution III, ADR-0032 (missing)`.
+   Create the file, with the feature's `feat` item, when the feature has none.
+   E.g. `- [ ] T051 Write req~submit-rejects-non-draft~1 in docs/specs/movements/submit-movement.md per FR-004, Constitution III, ADR-0032 (missing)`.
 2. Tag the code and tests that cover each new requirement: `#[Trace]` in PHP, a comment elsewhere.
    Promotion adds no test. Replace any code comment that cites the FR number with the tag.
 3. End each FR line in `spec.md` with its mapping.
