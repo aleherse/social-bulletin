@@ -56,7 +56,7 @@ Feature: Look up a place name
       | Madrid, outside the fixture places          | 40.4168 | -3.7038 | municipality |
       | the North Atlantic                          | 45.0    | -20.0   | national     |
 
-  # [atest->req~lookup-rejects-out-of-range-point~1]
+  # [atest->req~lookup-rejects-out-of-range-point~2]
   Scenario: A latitude out of range is refused without echoing it
     When I send a POST request to "/api/session" with body:
       """
@@ -70,7 +70,7 @@ Feature: Look up a place name
     And the JSON at "errors[?source.pointer=='/lat'].detail | [0]" should not be empty
     And the response body should not contain "91.123456"
 
-  # [atest->req~lookup-rejects-out-of-range-point~1]
+  # [atest->req~lookup-rejects-out-of-range-point~2]
   Scenario: A longitude out of range is refused without echoing it
     When I send a POST request to "/api/session" with body:
       """
