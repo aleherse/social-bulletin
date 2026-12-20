@@ -32,6 +32,7 @@ and it must keep local development and CI free of paid or cloud-only dependencie
   `make asyncapi-check` SHALL fail the merge gate (ADR-0015) when it differs from the code, like `make openapi-check`.
 - Notifications SHALL be published in the request after the write, with no outbox (ADR-0021).
   Clients SHALL treat a notification as a hint to refetch, and SHALL refetch on reconnect.
+  A failed publish SHALL be logged and SHALL NOT fail the request, since the write is already stored.
 
 ## Consequences
 
@@ -43,8 +44,10 @@ and it must keep local development and CI free of paid or cloud-only dependencie
 - LocalStack is not used because AppSync is a paid feature there and its Events coverage is unverified.
   The local adapter is not AppSync, so authorizer behaviour is only exercised on `preview`.
 - A new notification is one class plus one handler; domain events stay free to change.
-- A failed publish fails the request after the write is stored, and a crash loses the notification.
+- A failed publish or a crash loses the notification, and only the error log records it.
   A missed notification costs freshness, never correctness, until a transactional outbox exists.
+- The request reports the stored write as done even when its notification failed,
+  so retrying never repeats a change that already happened.
 - The Lambda authorizer reads the API's JWT public key from the environment's `jwt-public-key` Parameter Store entry,
   which must exist before the realtime stack serves traffic.
 - Connecting and subscribing through the Lambda authorizer while publishing with IAM is documented by AppSync only by implication,
