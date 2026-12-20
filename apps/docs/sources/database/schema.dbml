@@ -51,7 +51,7 @@ Table "bulletin"."place_boundaries" {
     admin_level [type: btree, name: "place_boundaries_admin_level_idx"]
     geom [type: gist, name: "place_boundaries_geom_idx"]
   }
-  Note: 'OpenStreetMap boundary=administrative relations for Spain and the UK (ADR-0024); replaced wholesale by each app:places:import'
+  Note: 'OpenStreetMap boundary=administrative relations for Spain (ADR-0024); replaced wholesale by each app:places:import'
 }
 
 Table "bulletin"."place_neighbourhoods" {

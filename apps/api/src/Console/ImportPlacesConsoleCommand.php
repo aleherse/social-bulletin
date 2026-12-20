@@ -26,8 +26,8 @@ final readonly class ImportPlacesConsoleCommand
         string $source,
         OutputInterface $output,
     ): int {
-        // One boundary with a detailed coastline (Highland: 8.4 MB of GeoJSON) decodes to more than
-        // PHP's default 128 MB; the full Spain and UK import peaks near 160 MB (ADR-0024).
+        // The largest boundary (Catalunya: 4.2 MB of GeoJSON) alone takes about 48 MB to decode;
+        // the limit leaves room above PHP's default 128 MB for the rest of the import (ADR-0024).
         ini_set('memory_limit', self::MEMORY_LIMIT);
         $started = hrtime(true);
 

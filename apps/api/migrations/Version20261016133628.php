@@ -45,7 +45,7 @@ final class Version20261016133628 extends AbstractMigration
             )
             SQL);
         $this->addSql('CREATE INDEX place_neighbourhoods_geom_idx ON bulletin.place_neighbourhoods USING GIST (geom)');
-        $this->addSql("COMMENT ON TABLE bulletin.place_boundaries IS 'OpenStreetMap boundary=administrative relations for Spain and the UK (ADR-0024); replaced wholesale by each app:places:import'");
+        $this->addSql("COMMENT ON TABLE bulletin.place_boundaries IS 'OpenStreetMap boundary=administrative relations for Spain (ADR-0024); replaced wholesale by each app:places:import'");
         $this->addSql("COMMENT ON COLUMN bulletin.place_boundaries.osm_id IS 'OSM relation id'");
         $this->addSql("COMMENT ON COLUMN bulletin.place_boundaries.name IS 'OSM name tag, the local official name'");
         $this->addSql("COMMENT ON TABLE bulletin.place_neighbourhoods IS 'OpenStreetMap place=neighbourhood|quarter|suburb nodes, the level-10 fallback within 1000 m (ADR-0024); replaced wholesale by each app:places:import'");
