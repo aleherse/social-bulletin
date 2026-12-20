@@ -14,6 +14,7 @@ use AsyncAws\Core\Stream\StringStream;
 use Psr\Log\LoggerInterface;
 use SocialBulletin\Core\Application\Helper\Notification;
 use SocialBulletin\Core\Application\Helper\NotificationPublisher;
+use SocialBulletin\Core\Domain\Helper\Trace;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -47,6 +48,8 @@ final readonly class AppSyncEventsPublisher implements NotificationPublisher
         $this->signer = new SignerV4('appsync', $region);
     }
 
+    #[Trace('[impl->req~failed-publish-keeps-change~1]')]
+    #[Trace('[impl->req~failed-publish-logged~1]')]
     public function publish(Notification ...$notifications): void
     {
         foreach ($notifications as $notification) {

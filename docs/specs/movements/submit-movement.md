@@ -83,7 +83,7 @@ the API SHALL publish a `MovementChanged` notification with the change `submitte
 
 Comment:
 The movement is stored as `proposed` before the notification is published, and no transaction spans both.
-If publishing fails, the API logs the failure and the submission still succeeds.
+If publishing fails, the submission still succeeds, as the realtime notifications feature requires.
 
 Covers: feat~submit-movement~1
 

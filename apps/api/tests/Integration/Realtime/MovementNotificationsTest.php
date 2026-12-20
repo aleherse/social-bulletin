@@ -109,6 +109,7 @@ final class MovementNotificationsTest extends IntegrationTestCase
         self::assertSame(hash_hmac('sha256', $stringToSign, $key), $signature);
     }
 
+    #[Trace('[itest->req~failed-publish-logged~1]')]
     public function testARejectedPublishIsLoggedWithWhatAppSyncAnswered(): void
     {
         $this->http->respondWith(400, '{"errors":[{"errorType":"BadRequestException","message":"channel is not valid"}]}');
@@ -123,7 +124,7 @@ final class MovementNotificationsTest extends IntegrationTestCase
         self::assertMatchesRegularExpression('/400.*channel is not valid/s', $failure['context']['exception']->getMessage());
     }
 
-    #[Trace('[itest->req~submit-notifies-author~1]')]
+    #[Trace('[itest->req~failed-publish-keeps-change~1]')]
     public function testAFailedPublishLeavesTheSubmissionInPlace(): void
     {
         $command = CreateMovementCommand::fromPayload($this->payload(), (string) $this->authorId);
