@@ -18,3 +18,9 @@ services:
     # Stands in for the network: records what the app would send to AppSync Events.
     App\Tests\Support\RecordingHttpClient:
         decorates: http_client
+
+    # Records what the app logs, and still writes it through the real logger.
+    App\Tests\Support\RecordingLogger:
+        decorates: logger
+        arguments:
+            $inner: '@.inner'

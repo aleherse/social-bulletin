@@ -11,9 +11,11 @@ use AsyncAws\Core\Request;
 use AsyncAws\Core\RequestContext;
 use AsyncAws\Core\Signer\SignerV4;
 use AsyncAws\Core\Stream\StringStream;
+use Psr\Log\LoggerInterface;
 use SocialBulletin\Core\Application\Helper\Notification;
 use SocialBulletin\Core\Application\Helper\NotificationPublisher;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
@@ -21,6 +23,9 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  *
  * The local realtime container serves the same endpoint and ignores the signature,
  * so every environment takes this one code path.
+ *
+ * A notification is only a hint to refetch, published after the write is stored (ADR-0025),
+ * so a failed publish is logged and never fails the request that made the change.
  */
 final readonly class AppSyncEventsPublisher implements NotificationPublisher
 {
@@ -32,6 +37,7 @@ final readonly class AppSyncEventsPublisher implements NotificationPublisher
 
     public function __construct(
         private HttpClientInterface $httpClient,
+        private LoggerInterface $logger,
         #[Autowire('%env(REALTIME_PUBLISH_URL)%')]
         private string $publishUrl,
         #[Autowire('%env(AWS_REGION)%')]
@@ -44,7 +50,14 @@ final readonly class AppSyncEventsPublisher implements NotificationPublisher
     public function publish(Notification ...$notifications): void
     {
         foreach ($notifications as $notification) {
-            $this->send($notification);
+            try {
+                $this->send($notification);
+            } catch (PublishFailed|ExceptionInterface $exception) {
+                $this->logger->error('The realtime notification was not published.', [
+                    'channel' => $notification->channel(),
+                    'exception' => $exception,
+                ]);
+            }
         }
     }
 

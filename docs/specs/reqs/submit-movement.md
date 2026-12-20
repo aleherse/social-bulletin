@@ -70,9 +70,8 @@ When a movement is submitted,
 the API SHALL publish a `MovementChanged` notification with the change `submitted` on its author's movements channel.
 
 Comment:
-[TBD: The movement is stored as `proposed` before the notification is published, and no transaction spans both.
-If publishing fails, the request fails while the movement stays `proposed`.
-Should a failed publish undo the submission, be retried, or be logged and ignored?]
+The movement is stored as `proposed` before the notification is published, and no transaction spans both.
+If publishing fails, the API logs the failure and the submission still succeeds.
 
 Covers: feat~submit-movement~1
 
@@ -90,7 +89,3 @@ the web app SHALL NOT show the Submit proposal button on the movement's page.
 Covers: feat~submit-movement~1
 
 Needs: impl, utest, etest
-
-## Open questions
-
-- `req~submit-notifies-author~1`: what a failed publish should do to the submission (see its `[TBD]`).
