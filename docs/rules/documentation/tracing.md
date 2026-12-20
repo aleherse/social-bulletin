@@ -2,7 +2,7 @@
 
 ## documentation-tracing-0001: Tag the method or test, after its comments
 
-**WHEN** marking code or a test as covering a requirement in `docs/specs/reqs`
+**WHEN** marking code or a test as covering a requirement in `docs/specs`
 
 **THEN** put one tag per line, `[<type>->req~<name>~<revision>]`, directly above the method, test or statement
 that covers it, after any comment on it, in every language — never on a whole class or file.

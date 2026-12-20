@@ -15,7 +15,7 @@ final readonly class SpecMapping
     private const MAPPING = '/→\s*(?:not promoted:\s*\S.*|(?<ids>`?req~[^\s,`]+`?(?:\s*,\s*`?req~[^\s,`]+`?)*))\s*$/u';
 
     /**
-     * @param list<string> $requirementIds the `req` IDs `docs/specs/reqs` defines
+     * @param list<string> $requirementIds the `req` IDs `docs/specs` defines
      */
     public function __construct(
         private array $requirementIds,
@@ -41,7 +41,7 @@ final readonly class SpecMapping
 
             foreach (array_filter(preg_split('/[\s,`]+/', $mapping['ids'] ?? '') ?: []) as $id) {
                 if (! in_array($id, $this->requirementIds, true)) {
-                    $findings[] = $at(sprintf('%s is not a requirement in docs/specs/reqs', $id));
+                    $findings[] = $at(sprintf('%s is not a requirement in docs/specs', $id));
                 }
             }
         }

@@ -14,8 +14,17 @@ and fails when a link is missing or out of date.
 | Path                       | Holds                                                                  |
 |----------------------------|------------------------------------------------------------------------|
 | `glossary.md`              | Systems, actors and domain terms; a requirement's subject comes from here |
-| `features/<feature>.md`    | One `feat` item per feature, with `Needs: req`                          |
-| `reqs/<feature>.md`        | The feature's `req` items, each with `Covers:` its `feat`               |
+| `<area>/<feature>.md`      | One feature: its `feat` item, with `Needs: req`, then its `req` items, each with `Covers:` the `feat` |
+
+An area groups the features of one part of the domain, such as `movements`;
+add a folder when a feature belongs to none.
+OFT finds items by ID in every file under `docs/specs`, whatever the folder,
+so moving a feature between areas changes no tag.
+
+A feature file opens with an H1 naming the feature, then:
+
+1. `## Feature: <title>`, with the `feat` item, whose ID matches the file name;
+2. one `##` section per group of requirements, each requirement under a `###` heading.
 
 The trace chain is `feat` → `req` → `api`, `impl`, `utest`, `itest`, `atest`, `etest`:
 
@@ -123,7 +132,7 @@ Where each kind of tag goes is in [`docs/rules/documentation/tracing.md`](../rul
 
 `scripts/req-lint` has no `make` target and is in neither `make ci` nor the hooks:
 converge's last promotion task runs it on the spec being promoted (ADR-0032).
-It lints every requirement in `docs/specs/reqs` and the FR mappings of the specs it is given,
+It lints every requirement in the feature files under `docs/specs` and the FR mappings of the specs it is given,
 and exits 1 on any error (2 when a file cannot be read):
 
 ```sh
@@ -145,8 +154,8 @@ docker compose run --rm --no-deps php apps/api/vendor/bin/phpunit --configuratio
 One line per finding, `file:line: severity [rule] requirement-id: message`:
 
 ```text
-docs/specs/reqs/x.md:7: error [glossary-subject] req~bad-wording~1: the subject "database" is not a system in the glossary
-docs/specs/reqs/x.md:37: warning [tbd] req~open-question~1: open question: [TBD: for how long?]
+docs/specs/movements/x.md:7: error [glossary-subject] req~bad-wording~1: the subject "database" is not a system in the glossary
+docs/specs/movements/x.md:37: warning [tbd] req~open-question~1: open question: [TBD: for how long?]
 ```
 
 | Rule                | Severity | Checks                                                                |

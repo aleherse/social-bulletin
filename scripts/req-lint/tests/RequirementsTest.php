@@ -94,7 +94,7 @@ final class RequirementsTest extends TestCase
     {
         [$finding] = $this->lint('The API SHALL store what the user shall enter.');
 
-        self::assertSame('docs/specs/reqs/example.md:6: error [keyword-case] req~example~1: SHALL must be in capitals: "shall"', (string) $finding);
+        self::assertSame('docs/specs/movements/example.md:6: error [keyword-case] req~example~1: SHALL must be in capitals: "shall"', (string) $finding);
     }
 
     #[Test]
@@ -102,7 +102,7 @@ final class RequirementsTest extends TestCase
     {
         [$finding] = $this->lint("The API SHALL store every movement.\n\nComment:\n[TBD: for how long?]");
 
-        self::assertSame('docs/specs/reqs/example.md:9: warning [tbd] req~example~1: open question: [TBD: for how long?]', (string) $finding);
+        self::assertSame('docs/specs/movements/example.md:9: warning [tbd] req~example~1: open question: [TBD: for how long?]', (string) $finding);
     }
 
     #[Test]
@@ -171,7 +171,7 @@ final class RequirementsTest extends TestCase
     {
         $markdown = "# Example\n\n### Example\n`req~example~1`\n\n{$description}\n\nCovers: feat~example~1\n\nNeeds: impl\n";
 
-        return $this->requirements()->lint('docs/specs/reqs/example.md', $markdown);
+        return $this->requirements()->lint('docs/specs/movements/example.md', $markdown);
     }
 
     private function requirements(): Requirements
