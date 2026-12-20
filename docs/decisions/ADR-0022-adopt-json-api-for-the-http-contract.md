@@ -29,4 +29,4 @@ served as `application/vnd.api+json`.
 - Controllers are one dispatch and a return, and the wire shape lives in one transformer per resource.
 - The HTTP shape is less visible in the controller body; the attribute above `__invoke` is where to look.
 - Fractal is a runtime dependency to keep current.
-- Error titles are message keys until the backend has a translation catalogue.
+- Error titles and details are translation keys; the web app turns them into text (ADR-0008).
