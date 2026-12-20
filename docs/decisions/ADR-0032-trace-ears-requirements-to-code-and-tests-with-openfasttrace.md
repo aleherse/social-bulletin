@@ -58,4 +58,4 @@ The system's requirements SHALL live in `docs/specs/` in OFT Markdown, traced wi
 - Tags are plain strings: OFT counts a literal tag wherever it appears, so a fixture or message must build it at runtime.
 - `OFT_INPUTS` in the `Makefile` lists the folders OFT scans; a new kind of tagged artifact needs its folder added.
 - Running OFT adds a Java image to the tools profile.
-- Publishing requirements on the documentation site or in `openapi.json` is left for later.
+- Publishing requirements in `openapi.json` is left for later.
