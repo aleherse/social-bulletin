@@ -4,6 +4,7 @@ Spec Kit's upstream commands treat tests as optional and know nothing of this pr
 This preset points them at `.specify/memory/constitution.md` instead:
 tests are mandatory in every layer a feature touches (Principle I),
 each layer in its own tool (Principle II, whose table is the only list of layers, tools and locations),
+a finished feature's requirements are promoted into `docs/specs/` (Principle III),
 and comments are exceptional (Principle V).
 
 It changes as little as it can, so upstream improvements keep arriving:
