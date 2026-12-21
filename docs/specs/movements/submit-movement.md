@@ -56,7 +56,7 @@ Covers: feat~submit-movement~1
 
 Needs: api, impl, utest, atest
 
-### Another user's movement is not found
+### Another user's movement cannot be submitted
 
 `req~submit-hides-other-users-movement~1`
 

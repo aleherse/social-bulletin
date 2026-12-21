@@ -4350,6 +4350,34 @@ summary .title {
           </div>
         </details>
       </section>
+      <section class="sitem" id="req~submit-hides-other-users-movement~1">
+        <details>
+          <summary title="req~submit-hides-other-users-movement~1"><span class="green">&check;</span> <b>Another user's movement cannot be submitted</b><small>, rev. 1, req</small></summary>
+          <p class="id">req~submit-hides-other-users-movement~1</p>
+          <p>If a user submits a movement that another user authored, then the API SHALL reject the submission with HTTP status 404.</p>
+          <h6>Rationale:</h6>
+          <p>Answering 404 rather than 403 does not reveal that the movement exists. The repository's author filter is the lowest layer that proves this, which is why the requirement needs a PHPUnit integration test.</p>
+          <h6>Needs: api, atest, impl, itest, utest</h6>
+          <p class="origin">docs/specs/movements/submit-movement.md:61</p>
+          <div class="in">
+            <h6>In: 6</h6>
+            <ul>
+              <li><a href="#api~submit-hides-other-users-movement-3530424049~0">api~submit-hides-other-users-movement-3530424049~0</a> <span class="origin">apps/api/src/Controller/Movement/SubmitMovementController.php:29</span></li>
+              <li><a href="#atest~submit-hides-other-users-movement-1969663318~0">atest~submit-hides-other-users-movement-1969663318~0</a> <span class="origin">apps/api/features/movements.feature:208</span></li>
+              <li><a href="#impl~submit-hides-other-users-movement-2810801899~0">impl~submit-hides-other-users-movement-2810801899~0</a> <span class="origin">packages/core/src/Domain/Movement/MovementNotFound.php:12</span></li>
+              <li><a href="#impl~submit-hides-other-users-movement-3498983981~0">impl~submit-hides-other-users-movement-3498983981~0</a> <span class="origin">packages/core/src/Domain/Movement/MovementRepository.php:70</span></li>
+              <li><a href="#itest~submit-hides-other-users-movement-2846706975~0">itest~submit-hides-other-users-movement-2846706975~0</a> <span class="origin">apps/api/tests/Integration/Movement/MovementRepositoryTest.php:131</span></li>
+              <li><a href="#utest~submit-hides-other-users-movement-1080141880~0">utest~submit-hides-other-users-movement-1080141880~0</a> <span class="origin">packages/core/spec/Application/Movement/Command/SubmitMovementHandlerSpec.php:66</span></li>
+            </ul>
+          </div>
+          <div class="out">
+            <h6>Out: 1</h6>
+            <ul>
+              <li><a href="#feat~submit-movement~1">feat~submit-movement~1</a> <span class="origin">docs/specs/movements/submit-movement.md:8</span></li>
+            </ul>
+          </div>
+        </details>
+      </section>
       <section class="sitem" id="req~show-hides-other-users-movement~1">
         <details>
           <summary title="req~show-hides-other-users-movement~1"><span class="green">&check;</span> <b>Another user's movement is not found</b><small>, rev. 1, req</small></summary>
@@ -4372,34 +4400,6 @@ summary .title {
             <h6>Out: 1</h6>
             <ul>
               <li><a href="#feat~propose-movement~1">feat~propose-movement~1</a> <span class="origin">docs/specs/movements/propose-movement.md:8</span></li>
-            </ul>
-          </div>
-        </details>
-      </section>
-      <section class="sitem" id="req~submit-hides-other-users-movement~1">
-        <details>
-          <summary title="req~submit-hides-other-users-movement~1"><span class="green">&check;</span> <b>Another user's movement is not found</b><small>, rev. 1, req</small></summary>
-          <p class="id">req~submit-hides-other-users-movement~1</p>
-          <p>If a user submits a movement that another user authored, then the API SHALL reject the submission with HTTP status 404.</p>
-          <h6>Rationale:</h6>
-          <p>Answering 404 rather than 403 does not reveal that the movement exists. The repository's author filter is the lowest layer that proves this, which is why the requirement needs a PHPUnit integration test.</p>
-          <h6>Needs: api, atest, impl, itest, utest</h6>
-          <p class="origin">docs/specs/movements/submit-movement.md:61</p>
-          <div class="in">
-            <h6>In: 6</h6>
-            <ul>
-              <li><a href="#api~submit-hides-other-users-movement-3530424049~0">api~submit-hides-other-users-movement-3530424049~0</a> <span class="origin">apps/api/src/Controller/Movement/SubmitMovementController.php:29</span></li>
-              <li><a href="#atest~submit-hides-other-users-movement-1969663318~0">atest~submit-hides-other-users-movement-1969663318~0</a> <span class="origin">apps/api/features/movements.feature:208</span></li>
-              <li><a href="#impl~submit-hides-other-users-movement-2810801899~0">impl~submit-hides-other-users-movement-2810801899~0</a> <span class="origin">packages/core/src/Domain/Movement/MovementNotFound.php:12</span></li>
-              <li><a href="#impl~submit-hides-other-users-movement-3498983981~0">impl~submit-hides-other-users-movement-3498983981~0</a> <span class="origin">packages/core/src/Domain/Movement/MovementRepository.php:70</span></li>
-              <li><a href="#itest~submit-hides-other-users-movement-2846706975~0">itest~submit-hides-other-users-movement-2846706975~0</a> <span class="origin">apps/api/tests/Integration/Movement/MovementRepositoryTest.php:131</span></li>
-              <li><a href="#utest~submit-hides-other-users-movement-1080141880~0">utest~submit-hides-other-users-movement-1080141880~0</a> <span class="origin">packages/core/spec/Application/Movement/Command/SubmitMovementHandlerSpec.php:66</span></li>
-            </ul>
-          </div>
-          <div class="out">
-            <h6>Out: 1</h6>
-            <ul>
-              <li><a href="#feat~submit-movement~1">feat~submit-movement~1</a> <span class="origin">docs/specs/movements/submit-movement.md:8</span></li>
             </ul>
           </div>
         </details>
