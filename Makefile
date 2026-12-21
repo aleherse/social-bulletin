@@ -197,8 +197,26 @@ OFT_INPUTS := docs/specs \
 REQ_REPORT := apps/docs/sources/requirements/trace.html
 REQ_REPORT_DUMP = $(OFT) trace --output-format html $(OFT_INPUTS)
 
+# The HTML report sorts items by title and breaks ties in the order the
+# filesystem lists files, which differs between machines: two items sharing a
+# title make the report differ between a laptop and CI, so titles must be unique.
+# An item's title is the heading above its ID line; <!-- oft:off --> blocks are skipped.
+REQ_TITLES_CHECK = find docs/specs -name '*.md' | LC_ALL=C sort | xargs awk ' \
+	FNR == 1 { off = 0; title = "" } \
+	/<!-- oft:off -->/ { off = 1 } \
+	/<!-- oft:on -->/ { off = 0; next } \
+	off { next } \
+	/^\#+ / { title = $$0; sub(/^\#+ +/, "", title); at = FILENAME ":" FNR; next } \
+	/^`[a-z]+~[^`]+~[0-9]+`$$/ && title != "" { \
+		if (title in seen) { printf "%s: title \"%s\" is already used at %s; give the item a unique title\n", at, title, seen[title]; dup = 1 } \
+		else seen[title] = at; \
+		title = ""; next } \
+	/[^[:space:]]/ { title = "" } \
+	END { exit dup }'
+
 .PHONY: requirements
 requirements: ## Regenerate apps/docs/sources/requirements/trace.html, the OpenFastTrace HTML report of docs/specs
+	@$(REQ_TITLES_CHECK)
 	@mkdir -p $(dir $(REQ_REPORT))
 	@{ $(REQ_REPORT_DUMP) || true; } > $(REQ_REPORT).tmp && grep -q '</html>' $(REQ_REPORT).tmp \
 		&& mv $(REQ_REPORT).tmp $(REQ_REPORT) \
@@ -209,7 +227,8 @@ requirements-check: ## Check apps/docs/sources/requirements/trace.html matches t
 	@{ $(REQ_REPORT_DUMP) || true; } | cmp -s $(REQ_REPORT) - || { echo "$(REQ_REPORT) is stale: run 'make requirements' and commit it"; exit 1; }
 
 .PHONY: req-trace
-req-trace: ## Trace docs/specs to the code and tests with OpenFastTrace; fails unless the trace is clean (whole project only: it judges the trace)
+req-trace: ## Trace docs/specs to the code and tests with OpenFastTrace; fails unless the trace is clean and item titles are unique (whole project only: it judges the trace)
+	@$(REQ_TITLES_CHECK)
 	@$(OFT) trace --color-scheme black_and_white $(OFT_INPUTS)
 
 .PHONY: shell
