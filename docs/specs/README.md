@@ -64,6 +64,9 @@ Needs: api, impl, utest, atest
 <!-- oft:on -->
 
 - **ID**: `req~<kebab-name>~<revision>` on a line of its own, under a short heading.
+- **Title**: the heading is unique across `docs/specs`;
+  the HTML report sorts by title and orders a tie differently on each machine,
+  so `make req-trace` fails on a repeated title.
 - **One EARS sentence**, in one of these patterns
   (clauses of a complex requirement go Where → While → When/If):
 
@@ -128,7 +131,7 @@ Where each kind of tag goes is in [`docs/rules/documentation/tracing.md`](../rul
 
 | Command              | Does                                                                                       |
 |----------------------|--------------------------------------------------------------------------------------------|
-| `make req-trace`     | Runs OFT (`docker/oft`, the `oft` service under the `tools` profile): prints the plain report and exits non-zero unless the trace is clean; part of `make ci` |
+| `make req-trace`     | Runs OFT (`docker/oft`, the `oft` service under the `tools` profile): prints the plain report and exits non-zero unless the trace is clean and every item's title is unique; part of `make ci` |
 | `make requirements`  | Regenerates `apps/docs/sources/requirements/trace.html`, the HTML report served at `/requirements/` of the docs site; `make requirements-check`, part of `make ci`, fails when it is stale, which moving a tagged line is enough for |
 | `make openapi-check` | Regenerates `openapi.json` from the attributes and fails if the committed file differs      |
 | `make asyncapi-check`| Regenerates `asyncapi.json` from `asyncapi.yaml` and the notification classes and fails if it differs |
